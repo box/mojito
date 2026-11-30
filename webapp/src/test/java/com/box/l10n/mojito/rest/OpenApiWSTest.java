@@ -9,15 +9,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import org.junit.Test;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.context.TestPropertySource;
 
 /**
  * Verifies OpenAPI documents {@code ZonedDateTime} as epoch milliseconds ({@code integer}/{@code
  * int64}), matching Mojito's JSON wire format.
  *
+ * <p>Relies on {@code springdoc.api-docs.enabled=true} in {@code application-test.properties} so
+ * this class shares the same Spring context as other {@link WSTestBase} tests.
+ *
  * @author ehoogerbeets
  */
-@TestPropertySource(properties = "springdoc.api-docs.enabled=true")
 public class OpenApiWSTest extends WSTestBase {
 
   private final ObjectMapper objectMapper = new ObjectMapper();
