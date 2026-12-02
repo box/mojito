@@ -1,6 +1,7 @@
 package com.box.l10n.mojito.service.gitblame;
 
 import com.box.l10n.mojito.entity.AssetTextUnit;
+import com.box.l10n.mojito.entity.Branch;
 import com.box.l10n.mojito.entity.BranchSource;
 import com.box.l10n.mojito.entity.GitBlame;
 import com.box.l10n.mojito.entity.Screenshot;
@@ -9,6 +10,7 @@ import com.box.l10n.mojito.quartz.QuartzPollableTaskScheduler;
 import com.box.l10n.mojito.react.LinkConfig;
 import com.box.l10n.mojito.service.asset.AssetRepository;
 import com.box.l10n.mojito.service.assetTextUnit.AssetTextUnitRepository;
+import com.box.l10n.mojito.service.branch.BranchGitInfoService;
 import com.box.l10n.mojito.service.branch.BranchRepository;
 import com.box.l10n.mojito.service.branch.BranchSourceConfig;
 import com.box.l10n.mojito.service.pollableTask.Pollable;
@@ -27,6 +29,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -67,6 +70,8 @@ public class GitBlameService {
 
   @Autowired private BranchSourceConfig branchSourceConfig;
 
+  @Autowired BranchGitInfoService branchGitInfoService;
+
   /**
    * Gets the {@link GitBlameWithUsage} information that matches the search parameters.
    *
@@ -94,6 +99,7 @@ public class GitBlameService {
 
     if (!gitBlameWithUsages.isEmpty()) {
       enrichTextUnitsWithUsages(gitBlameWithUsages);
+      enrichTextUnitsWithBranchGitCommit(gitBlameWithUsages);
       enrichTextUnitsWithGitBlame(gitBlameWithUsages);
       enrichTextUnitsWithScreenshots(gitBlameWithUsages);
       enrichTextUnitsWithThirdPartyTextUnitId(gitBlameWithUsages);
@@ -176,6 +182,31 @@ public class GitBlameService {
     }
 
     logger.debug("End Enrich text units with usages");
+  }
+
+  /**
+   * Sets the commit of the branch the usages come from, so that the usages and the commit always
+   * belong to the same extraction. Commits of all branches are looked up in one query.
+   */
+  void enrichTextUnitsWithBranchGitCommit(List<GitBlameWithUsage> gitBlameWithUsages) {
+    logger.debug("Enrich text units with branch git commit");
+
+    Set<Long> branchIds =
+        gitBlameWithUsages.stream()
+            .map(GitBlameWithUsage::getBranch)
+            .filter(Objects::nonNull)
+            .map(Branch::getId)
+            .collect(Collectors.toSet());
+
+    Map<Long, String> gitCommitsByBranchId =
+        branchGitInfoService.getGitCommitsByBranchIds(branchIds);
+
+    for (GitBlameWithUsage gitBlameWithUsage : gitBlameWithUsages) {
+      if (gitBlameWithUsage.getBranch() != null) {
+        gitBlameWithUsage.setBranchGitCommit(
+            gitCommitsByBranchId.get(gitBlameWithUsage.getBranch().getId()));
+      }
+    }
   }
 
   void enrichTextUnitsWithScreenshots(List<GitBlameWithUsage> gitBlameWithUsages) {

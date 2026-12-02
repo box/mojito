@@ -1468,6 +1468,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             filterOptionOldEscaping,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -1537,6 +1538,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -1639,6 +1641,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -1698,6 +1701,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -1767,6 +1771,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -1900,6 +1905,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -1984,6 +1990,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -2040,6 +2047,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -2105,6 +2113,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -2184,6 +2193,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -2245,6 +2255,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -2422,6 +2433,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -2534,6 +2546,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -2729,6 +2742,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -2847,6 +2861,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -3002,6 +3017,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -3143,6 +3159,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -3266,6 +3283,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -3427,6 +3445,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -3570,6 +3589,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -3726,6 +3746,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -3833,6 +3854,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -3903,6 +3925,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -3964,6 +3987,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -4056,6 +4080,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -4132,6 +4157,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             jsonFilterOptions,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -4200,6 +4226,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             jsonFilterOptions,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -4475,6 +4502,7 @@ public class TMServiceTest extends ServiceTestBase {
               null,
               null,
               null,
+              null,
               null);
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
       assetResult.get();
@@ -4551,6 +4579,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -4636,6 +4665,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -4758,6 +4788,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             null,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -4823,6 +4854,7 @@ public class TMServiceTest extends ServiceTestBase {
             asset.getPath(),
             assetContent,
             false,
+            null,
             null,
             null,
             null,
@@ -4908,6 +4940,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             filterOptions,
+            null,
             null);
     try {
       pollableTaskService.waitForPollableTask(assetResult.getPollableTask().getId());
@@ -4990,6 +5023,7 @@ public class TMServiceTest extends ServiceTestBase {
             null,
             null,
             FilterConfigIdOverride.HTML_ALPHA,
+            null,
             null,
             null);
     try {

@@ -23,9 +23,15 @@ public class DeleteBranchService {
 
   private final AssetService assetService;
 
-  public DeleteBranchService(BranchRepository branchRepository, AssetService assetService) {
+  private final BranchGitInfoService branchGitInfoService;
+
+  public DeleteBranchService(
+      BranchRepository branchRepository,
+      AssetService assetService,
+      BranchGitInfoService branchGitInfoService) {
     this.branchRepository = branchRepository;
     this.assetService = assetService;
+    this.branchGitInfoService = branchGitInfoService;
   }
 
   public void deleteBranch(Long repositoryId, Long branchId) {
@@ -35,6 +41,10 @@ public class DeleteBranchService {
     logger.debug("Mark branch {} as deleted", branch.getName());
     branch.setDeleted(true);
     branchRepository.save(branch);
+
+    // The branch no longer provides any usage, so its commit is unused. Deleting it also prevents
+    // a later push that undeletes the branch without a commit from reusing the old one.
+    branchGitInfoService.deleteGitCommit(branch);
   }
 
   public void deleteBranchAsset(Long branchId, Long repositoryId) {

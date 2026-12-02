@@ -1,15 +1,23 @@
 package com.box.l10n.mojito.service.gitblame;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+import com.box.l10n.mojito.entity.Branch;
 import com.box.l10n.mojito.entity.GitBlame;
 import com.box.l10n.mojito.service.assetExtraction.ServiceTestBase;
+import com.box.l10n.mojito.service.branch.BranchGitInfoService;
 import com.box.l10n.mojito.service.tm.TMTestData;
 import com.box.l10n.mojito.service.tm.search.TextUnitSearcherParameters;
 import com.box.l10n.mojito.test.TestIdWatcher;
 import com.google.common.collect.Sets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.Assert;
 import org.junit.Rule;
@@ -131,5 +139,42 @@ public class GitBlameServiceTest extends ServiceTestBase {
     Set<Long> gitBlameWithUsagesByTmTextUnitId =
         gitBlameService.getGitBlameWithUsagesByTmTextUnitId(gitBlameWithUsages).keySet();
     assertEquals(Sets.newHashSet(1L, 2L, 3L), gitBlameWithUsagesByTmTextUnitId);
+  }
+
+  GitBlameWithUsage gitBlameWithUsageOnBranch(Branch branch) {
+    GitBlameWithUsage gitBlameWithUsage = new GitBlameWithUsage();
+    gitBlameWithUsage.setBranch(branch);
+    return gitBlameWithUsage;
+  }
+
+  @Test
+  public void enrichTextUnitsWithBranchGitCommitUsesOneLookup() {
+    Branch withCommit = new Branch();
+    withCommit.setId(1L);
+    Branch withoutCommit = new Branch();
+    withoutCommit.setId(2L);
+
+    List<GitBlameWithUsage> gitBlameWithUsages =
+        List.of(
+            gitBlameWithUsageOnBranch(withCommit),
+            gitBlameWithUsageOnBranch(withCommit),
+            gitBlameWithUsageOnBranch(withoutCommit),
+            gitBlameWithUsageOnBranch(null));
+
+    BranchGitInfoService branchGitInfoService = mock(BranchGitInfoService.class);
+    when(branchGitInfoService.getGitCommitsByBranchIds(Set.of(1L, 2L)))
+        .thenReturn(Map.of(1L, "3f9c2e1a7b4d5c6e8f9a0b1c2d3e4f5a6b7c8d9e"));
+
+    GitBlameService service = new GitBlameService();
+    service.branchGitInfoService = branchGitInfoService;
+    service.enrichTextUnitsWithBranchGitCommit(gitBlameWithUsages);
+
+    verify(branchGitInfoService, times(1)).getGitCommitsByBranchIds(Set.of(1L, 2L));
+    assertEquals(
+        "3f9c2e1a7b4d5c6e8f9a0b1c2d3e4f5a6b7c8d9e", gitBlameWithUsages.get(0).getBranchGitCommit());
+    assertEquals(
+        "3f9c2e1a7b4d5c6e8f9a0b1c2d3e4f5a6b7c8d9e", gitBlameWithUsages.get(1).getBranchGitCommit());
+    assertNull(gitBlameWithUsages.get(2).getBranchGitCommit());
+    assertNull(gitBlameWithUsages.get(3).getBranchGitCommit());
   }
 }

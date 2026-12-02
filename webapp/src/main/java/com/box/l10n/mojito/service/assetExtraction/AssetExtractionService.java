@@ -38,6 +38,7 @@ import com.box.l10n.mojito.service.asset.FilterOptionsMd5Builder;
 import com.box.l10n.mojito.service.assetTextUnit.AssetTextUnitRepository;
 import com.box.l10n.mojito.service.assetcontent.AssetContentService;
 import com.box.l10n.mojito.service.blobstorage.StructuredBlobStorage;
+import com.box.l10n.mojito.service.branch.BranchGitInfoService;
 import com.box.l10n.mojito.service.branch.BranchRepository;
 import com.box.l10n.mojito.service.leveraging.LeveragerByTmTextUnit;
 import com.box.l10n.mojito.service.locale.LocaleService;
@@ -175,6 +176,8 @@ public class AssetExtractionService {
   AITranslationService aiTranslationService;
 
   @Autowired TMTextUnitToBranchRepository tmTextUnitToBranchRepository;
+
+  @Autowired BranchGitInfoService branchGitInfoService;
 
   private RepositoryStatisticsJobScheduler repositoryStatisticsJobScheduler;
 

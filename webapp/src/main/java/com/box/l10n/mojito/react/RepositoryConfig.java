@@ -2,12 +2,26 @@ package com.box.l10n.mojito.react;
 
 public class RepositoryConfig {
 
+  /**
+   * Name of the repository's default Git branch, for example {@code main}. Location links use it
+   * when no commit is stored for a text unit's branch. When blank, links use {@code master}.
+   */
+  String gitDefaultBranchName;
+
   Location location;
   Commit commit;
   ThirdParty thirdParty;
   PullRequest pullRequest;
   TextUnitNameToTextUnitNameInSource textUnitNameToTextUnitNameInSource;
   CustomMd5 customMd5;
+
+  public String getGitDefaultBranchName() {
+    return gitDefaultBranchName;
+  }
+
+  public void setGitDefaultBranchName(String gitDefaultBranchName) {
+    this.gitDefaultBranchName = gitDefaultBranchName;
+  }
 
   public Location getLocation() {
     return location;

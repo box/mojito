@@ -661,7 +661,8 @@ public class EvolveServiceTest extends ServiceTestBase {
             null,
             sourceAsset.getFilterConfigIdOverride(),
             sourceAsset.getFilterOptions(),
-            true);
+            true,
+            null);
 
     sourceAsset.setAddedAssetId(assetFuture.get().getId());
     sourceAsset.setPollableTask(assetFuture.getPollableTask());
@@ -754,7 +755,8 @@ public class EvolveServiceTest extends ServiceTestBase {
             null,
             sourceAsset.getFilterConfigIdOverride(),
             sourceAsset.getFilterOptions(),
-            true);
+            true,
+            null);
 
     sourceAsset.setAddedAssetId(assetFuture.get().getId());
     sourceAsset.setPollableTask(assetFuture.getPollableTask());
@@ -851,7 +853,8 @@ public class EvolveServiceTest extends ServiceTestBase {
             null,
             sourceAsset.getFilterConfigIdOverride(),
             sourceAsset.getFilterOptions(),
-            true);
+            true,
+            null);
 
     sourceAsset.setAddedAssetId(assetFuture.get().getId());
 
@@ -922,7 +925,8 @@ public class EvolveServiceTest extends ServiceTestBase {
             null,
             sourceAsset.getFilterConfigIdOverride(),
             sourceAsset.getFilterOptions(),
-            true);
+            true,
+            null);
 
     sourceAsset.setAddedAssetId(assetFuture.get().getId());
 
@@ -1008,7 +1012,8 @@ public class EvolveServiceTest extends ServiceTestBase {
             null,
             sourceAsset.getFilterConfigIdOverride(),
             sourceAsset.getFilterOptions(),
-            true);
+            true,
+            null);
 
     sourceAsset.setAddedAssetId(assetFuture.get().getId());
 
@@ -1079,7 +1084,8 @@ public class EvolveServiceTest extends ServiceTestBase {
             null,
             sourceAsset.getFilterConfigIdOverride(),
             sourceAsset.getFilterOptions(),
-            true);
+            true,
+            null);
 
     sourceAsset.setAddedAssetId(assetFuture.get().getId());
     sourceAsset.setPollableTask(assetFuture.getPollableTask());
@@ -1214,7 +1220,8 @@ public class EvolveServiceTest extends ServiceTestBase {
             null,
             sourceAsset.getFilterConfigIdOverride(),
             sourceAsset.getFilterOptions(),
-            true);
+            true,
+            null);
 
     sourceAsset.setAddedAssetId(assetFuture.get().getId());
 
@@ -1445,7 +1452,8 @@ public class EvolveServiceTest extends ServiceTestBase {
             null,
             sourceAsset.getFilterConfigIdOverride(),
             sourceAsset.getFilterOptions(),
-            true);
+            true,
+            null);
 
     sourceAsset.setAddedAssetId(assetFuture.get().getId());
 
@@ -1536,7 +1544,8 @@ public class EvolveServiceTest extends ServiceTestBase {
             null,
             sourceAsset.getFilterConfigIdOverride(),
             sourceAsset.getFilterOptions(),
-            true);
+            true,
+            null);
 
     sourceAsset.setAddedAssetId(assetFuture.get().getId());
 
@@ -1643,7 +1652,8 @@ public class EvolveServiceTest extends ServiceTestBase {
             null,
             sourceAsset.getFilterConfigIdOverride(),
             sourceAsset.getFilterOptions(),
-            true);
+            true,
+            null);
 
     sourceAsset.setAddedAssetId(assetFuture.get().getId());
     sourceAsset.setPollableTask(assetFuture.getPollableTask());
@@ -1904,7 +1914,8 @@ public class EvolveServiceTest extends ServiceTestBase {
             null,
             sourceAsset.getFilterConfigIdOverride(),
             sourceAsset.getFilterOptions(),
-            true);
+            true,
+            null);
 
     sourceAsset.setAddedAssetId(assetFuture.get().getId());
     sourceAsset.setPollableTask(assetFuture.getPollableTask());

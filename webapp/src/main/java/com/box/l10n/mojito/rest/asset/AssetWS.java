@@ -165,7 +165,8 @@ public class AssetWS {
             pushRun != null ? pushRun.getId() : null,
             sourceAsset.getFilterConfigIdOverride(),
             sourceAsset.getFilterOptions(),
-            sourceAsset.getBranchTargetsMain());
+            sourceAsset.getBranchTargetsMain(),
+            sourceAsset.getBranchGitCommit());
 
     try {
       sourceAsset.setAddedAssetId(assetFuture.get().getId());

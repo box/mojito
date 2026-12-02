@@ -7,6 +7,7 @@ interface GoogleAnalytics {
 }
 
 interface RepositoryLinkDetail {
+  gitDefaultBranchName: string | null;
   location: {
     url: string | null;
     extractorPrefixRegex: string | null;

@@ -107,6 +107,10 @@ public class AssetService {
    * @param filterConfigIdOverride Optional, can be null. Allows to specify a specific Okapi filter
    *     to use to process the asset
    * @param branchNotifierIds
+   * @param branchTargetsMain whether the branch merges into the main branch, null to leave the
+   *     stored value unchanged
+   * @param branchGitCommit full SHA of the commit the pushed strings were extracted from, null to
+   *     leave the stored value unchanged
    * @return The created asset
    * @throws ExecutionException
    * @throws InterruptedException
@@ -122,7 +126,8 @@ public class AssetService {
       Long pushRunId,
       FilterConfigIdOverride filterConfigIdOverride,
       List<String> filterOptions,
-      Boolean branchTargetsMain)
+      Boolean branchTargetsMain,
+      String branchGitCommit)
       throws ExecutionException, InterruptedException, UnsupportedAssetFilterTypeException {
     return addOrUpdateAssetAndProcessIfNeeded(
         repositoryId,
@@ -136,6 +141,7 @@ public class AssetService {
         filterConfigIdOverride,
         filterOptions,
         branchTargetsMain,
+        branchGitCommit,
         PollableTask.INJECT_CURRENT_TASK);
   }
 
@@ -148,6 +154,8 @@ public class AssetService {
    * @param assetContent Content of the asset
    * @param extractedContent
    * @param branchTargetsMain
+   * @param branchGitCommit full SHA of the commit the pushed strings were extracted from, null to
+   *     leave the stored value unchanged
    * @param currentTask The current task, injected
    * @return The created asset
    * @throws ExecutionException
@@ -166,6 +174,7 @@ public class AssetService {
       FilterConfigIdOverride filterConfigIdOverride,
       List<String> filterOptions,
       Boolean branchTargetsMain,
+      String branchGitCommit,
       @InjectCurrentTask PollableTask currentTask)
       throws InterruptedException, ExecutionException, UnsupportedAssetFilterTypeException {
 
@@ -203,7 +212,8 @@ public class AssetService {
             branchName,
             branchCreatedByUser,
             branchNotifierIds,
-            branchTargetsMain);
+            branchTargetsMain,
+            branchGitCommit);
 
     AssetExtractionByBranch assetExtractionByBranch =
         assetExtractionByBranchRepository.findByAssetAndBranch(asset, branch).orElse(null);

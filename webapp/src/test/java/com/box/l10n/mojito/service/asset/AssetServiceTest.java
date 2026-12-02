@@ -156,6 +156,7 @@ public class AssetServiceTest extends ServiceTestBase {
             pushRunId,
             null,
             null,
+            null,
             null);
 
     try {

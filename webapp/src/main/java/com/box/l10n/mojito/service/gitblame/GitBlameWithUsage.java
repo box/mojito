@@ -43,6 +43,13 @@ public class GitBlameWithUsage {
   @JsonView(View.GitBlameWithUsage.class)
   Branch branch;
 
+  /**
+   * Commit the usages of {@link #branch} were extracted from, {@code null} when the branch has no
+   * stored commit.
+   */
+  @JsonView(View.GitBlameWithUsage.class)
+  String branchGitCommit;
+
   @JsonView(View.GitBlameWithUsage.class)
   Set<Screenshot> screenshots = new HashSet<>();
 
@@ -130,6 +137,14 @@ public class GitBlameWithUsage {
 
   public void setBranch(Branch branch) {
     this.branch = branch;
+  }
+
+  public String getBranchGitCommit() {
+    return branchGitCommit;
+  }
+
+  public void setBranchGitCommit(String branchGitCommit) {
+    this.branchGitCommit = branchGitCommit;
   }
 
   public Set<Screenshot> getScreenshots() {

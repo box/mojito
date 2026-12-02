@@ -3981,6 +3981,8 @@ components:
           format: int64
         branch:
           $ref: "#/components/schemas/Branch"
+        branchGitCommit:
+          type: string
         comment:
           type: string
         content:
@@ -4023,6 +4025,8 @@ components:
           format: int64
         branch:
           $ref: "#/components/schemas/Branch_GitBlameWithUsage"
+        branchGitCommit:
+          type: string
         comment:
           type: string
         content:
@@ -5392,6 +5396,8 @@ components:
         branch:
           type: string
         branchCreatedByUsername:
+          type: string
+        branchGitCommit:
           type: string
         branchNotifiers:
           type: array

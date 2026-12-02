@@ -179,6 +179,14 @@ public class ExtractionDiffCommand extends Command {
   Boolean pushToBranchTargetsMain = null;
 
   @Parameter(
+      names = {"--push-to-branch-git-commit", "-pbgc"},
+      arity = 1,
+      required = false,
+      description =
+          "Optional full SHA (40 or 64 hexadecimal characters) of the Git commit the current extraction was made from. It is stored for the pushed branch so that location links point at that commit")
+  String pushToBranchGitCommit = null;
+
+  @Parameter(
       names = {"--push-to-branch-notifiers", "-pbn"},
       variableArity = true,
       required = false,
@@ -482,6 +490,7 @@ public class ExtractionDiffCommand extends Command {
                     sourceAsset.setBranch(pushToBranchName);
                     sourceAsset.setBranchCreatedByUsername(pushToBranchCreatedBy);
                     sourceAsset.setBranchTargetsMain(pushToBranchTargetsMain);
+                    sourceAsset.setBranchGitCommit(pushToBranchGitCommit);
                     sourceAsset.setBranchNotifiers(pushToBranchNotifiers.stream().toList());
                     sourceAsset.setPath(sourceFileMatchPath);
                     sourceAsset.setContent(assetContent);

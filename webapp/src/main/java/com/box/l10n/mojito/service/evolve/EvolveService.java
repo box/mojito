@@ -177,7 +177,8 @@ public class EvolveService {
             null,
             sourceAsset.getFilterConfigIdOverride(),
             sourceAsset.getFilterOptions(),
-            true);
+            true,
+            null);
     sourceAsset.setAddedAssetId(assetFuture.get().getId());
     sourceAsset.setPollableTask(assetFuture.getPollableTask());
     return sourceAsset;

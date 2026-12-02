@@ -7,6 +7,7 @@ import TemplateHelper from "../../utils/TemplateHelper";
 import {Link} from "react-router";
 import md5 from "md5";
 import LinkHelper from "../../utils/LinkHelper";
+import GitRefHelper from "../../utils/GitRefHelper";
 import Locales from "../../utils/Locales";
 
 class GitBlameInfoModal extends React.Component {
@@ -232,6 +233,35 @@ class GitBlameInfoModal extends React.Component {
         }
     };
 
+    /**
+     * @returns {str|null} The commit the usages of the text unit's branch were extracted from, or null if none is stored
+     */
+    getBranchGitCommit = () => {
+        try {
+            return this.props.gitBlameWithUsage.branchGitCommit || null;
+        } catch (e) {
+            return null;
+        }
+    };
+
+    /**
+     * @returns {str|null} The repository's default Git branch, if in configuration, or null otherwise
+     */
+    getGitDefaultBranchName = () => {
+        try {
+            return this.props.appConfig.link[this.props.textUnit.getRepositoryName()].gitDefaultBranchName;
+        } catch (e) {
+            return null;
+        }
+    };
+
+    /**
+     * @returns {str} The value of ${gitRef} in link templates: the branch commit, or the fallback Git branch
+     */
+    getGitRef = () => {
+        return GitRefHelper.resolveGitRef(this.getBranchGitCommit(), this.getGitDefaultBranchName());
+    };
+
     getBranchScreenshots = () => {
         try {
             return this.props.gitBlameWithUsage.screenshots;
@@ -277,6 +307,7 @@ class GitBlameInfoModal extends React.Component {
             assetPath: this.props.textUnit.getAssetPath(),
             thirdPartyTextUnitId: this.getThirdPartyTextUnitId(),
             targetLocale: this.props.textUnit.getTargetLocale(),
+            gitRef: this.getGitRef(),
         };
     };
 
@@ -389,7 +420,8 @@ class GitBlameInfoModal extends React.Component {
                     lineNumber: this.getLineNumberFromUsage(usage),
                     textUnitName: this.props.textUnit.getName(),
                     assetPath: this.props.textUnit.getAssetPath(),
-                    usage: usage
+                    usage: usage,
+                    gitRef: this.getGitRef()
                 };
                 let link = LinkHelper.renderLinkOrLabel(this.getLocationUrlTemplate(), this.getLocationLabelTemplate(), params);
                 links.push(<div>{link}</div>);

@@ -15,9 +15,12 @@ import com.box.l10n.mojito.apiclient.RepositoryClient;
 import com.box.l10n.mojito.apiclient.model.BranchBranchSummary;
 import com.box.l10n.mojito.cli.CLITestBase;
 import com.box.l10n.mojito.cli.command.utils.SlackNotificationSender;
+import com.box.l10n.mojito.entity.BranchGitInfo;
 import com.box.l10n.mojito.entity.Repository;
 import com.box.l10n.mojito.github.GithubClient;
 import com.box.l10n.mojito.github.GithubClients;
+import com.box.l10n.mojito.service.branch.BranchGitInfoRepository;
+import com.box.l10n.mojito.service.branch.BranchRepository;
 import com.box.l10n.mojito.service.tm.search.TextUnitDTO;
 import com.box.l10n.mojito.service.tm.search.TextUnitSearcher;
 import com.box.l10n.mojito.service.tm.search.TextUnitSearcherParameters;
@@ -45,6 +48,10 @@ public class ExtractionDiffCommandTest extends CLITestBase {
   @Autowired TextUnitSearcher textUnitSearcher;
 
   @Autowired RepositoryClient repositoryClient;
+
+  @Autowired BranchRepository branchRepository;
+
+  @Autowired BranchGitInfoRepository branchGitInfoRepository;
 
   @Before
   public void init() {
@@ -966,6 +973,85 @@ public class ExtractionDiffCommandTest extends CLITestBase {
 
     verify(mockGithubClient, times(1)).isLabelAppliedToPR(anyString(), anyInt(), anyString());
     assertTrue(branch.isDeleted());
+  }
+
+  @Test
+  public void testPushToBranchGitCommit() throws Exception {
+    Repository repository = createTestRepoUsingRepoService();
+
+    getL10nJCommander()
+        .run(
+            "extract",
+            "-s",
+            getInputResourcesTestDir("source1").getAbsolutePath(),
+            "-o",
+            getTargetTestDir("extractions").getAbsolutePath(),
+            "-n",
+            "source1");
+
+    getL10nJCommander()
+        .run(
+            "extract",
+            "-s",
+            getInputResourcesTestDir("source3").getAbsolutePath(),
+            "-o",
+            getTargetTestDir("extractions").getAbsolutePath(),
+            "-n",
+            "source3");
+
+    String gitCommit = "3f9c2e1a7b4d5c6e8f9a0b1c2d3e4f5a6b7c8d9e";
+    L10nJCommander l10nJCommander = getL10nJCommander();
+    l10nJCommander.run(
+        "extract-diff",
+        "-i",
+        getTargetTestDir("extractions").getAbsolutePath(),
+        "-o",
+        getTargetTestDir("extraction-diffs").getAbsolutePath(),
+        "-c",
+        "source3",
+        "-b",
+        "source1",
+        "-p",
+        repository.getName(),
+        "-pb",
+        "owner/repository/pull/1",
+        "--push-to-branch-git-commit",
+        gitCommit.toUpperCase());
+
+    assertEquals(0L, l10nJCommander.getExitCode());
+    assertEquals(
+        Optional.of(gitCommit),
+        branchGitInfoRepository
+            .findByBranch(
+                branchRepository.findByNameAndRepository("owner/repository/pull/1", repository))
+            .map(BranchGitInfo::getGitCommit));
+
+    String nextGitCommit = "aaaabbbbccccddddeeeeffff0000111122223333";
+    l10nJCommander = getL10nJCommander();
+    l10nJCommander.run(
+        "extract-diff",
+        "-i",
+        getTargetTestDir("extractions").getAbsolutePath(),
+        "-o",
+        getTargetTestDir("extraction-diffs").getAbsolutePath(),
+        "-c",
+        "source3",
+        "-b",
+        "source1",
+        "-p",
+        repository.getName(),
+        "-pb",
+        "owner/repository/pull/1",
+        "-pbgc",
+        nextGitCommit);
+
+    assertEquals(0L, l10nJCommander.getExitCode());
+    assertEquals(
+        Optional.of(nextGitCommit),
+        branchGitInfoRepository
+            .findByBranch(
+                branchRepository.findByNameAndRepository("owner/repository/pull/1", repository))
+            .map(BranchGitInfo::getGitCommit));
   }
 
   private L10nJCommander getL10nJCommanderWithGithubClient(GithubClient githubClient) {

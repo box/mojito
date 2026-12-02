@@ -21,6 +21,9 @@ public class SourceAsset {
   private String branchCreatedByUsername;
   private Boolean branchTargetsMain;
 
+  /** Full SHA of the commit the pushed strings were extracted from. */
+  private String branchGitCommit;
+
   private Set<String> branchNotifiers;
   private Long addedAssetId;
   private String pushRunName;
@@ -93,6 +96,14 @@ public class SourceAsset {
 
   public void setBranchTargetsMain(Boolean branchTargetsMain) {
     this.branchTargetsMain = branchTargetsMain;
+  }
+
+  public String getBranchGitCommit() {
+    return branchGitCommit;
+  }
+
+  public void setBranchGitCommit(String branchGitCommit) {
+    this.branchGitCommit = branchGitCommit;
   }
 
   public Set<String> getBranchNotifiers() {

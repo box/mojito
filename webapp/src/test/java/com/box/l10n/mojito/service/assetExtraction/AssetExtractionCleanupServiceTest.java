@@ -139,6 +139,7 @@ public class AssetExtractionCleanupServiceTest extends ServiceTestBase {
               null,
               null,
               null,
+              null,
               null);
       pollableTaskService.waitForPollableTask(assetPollableFuture.getPollableTask().getId());
       return assetPollableFuture.get();

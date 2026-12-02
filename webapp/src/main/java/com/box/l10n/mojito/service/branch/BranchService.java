@@ -53,6 +53,8 @@ public class BranchService {
 
   @Autowired BranchMergeTargetRepository branchMergeTargetRepository;
 
+  @Autowired BranchGitInfoService branchGitInfoService;
+
   @Value("${l10n.branchService.quartz.schedulerName:" + DEFAULT_SCHEDULER_NAME + "}")
   String schedulerName;
 
@@ -78,7 +80,8 @@ public class BranchService {
       String branchName,
       User createdByUser,
       Set<String> branchNotifierIds,
-      Boolean branchTargetsMain) {
+      Boolean branchTargetsMain,
+      String branchGitCommit) {
 
     logger.debug(
         "getUndeletedOrCreateBranch, name: {}, repository id: {}", branchName, repository.getId());
@@ -99,6 +102,8 @@ public class BranchService {
       mergeTarget.setTargetsMain(branchTargetsMain);
       branchMergeTargetRepository.save(mergeTarget);
     }
+
+    branchGitInfoService.saveGitCommit(branch, branchGitCommit);
 
     return branch;
   }

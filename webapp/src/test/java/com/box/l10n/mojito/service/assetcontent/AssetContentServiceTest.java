@@ -130,7 +130,7 @@ public class AssetContentServiceTest extends ServiceTestBase {
 
     Branch branch1 =
         branchService.getUndeletedOrCreateBranch(
-            fortest1.getRepository(), "branch1", null, null, null);
+            fortest1.getRepository(), "branch1", null, null, null, null);
     AssetContent forTest2Content1Branch1 =
         assetContentService.createAssetContent(
             fortest1, "fortest2-content1-branch1", false, branch1);

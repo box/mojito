@@ -59,7 +59,7 @@ public class BranchServiceTest extends ServiceTestBase {
     assertNull(before);
 
     Branch create =
-        branchService.getUndeletedOrCreateBranch(repository, "master", null, null, null);
+        branchService.getUndeletedOrCreateBranch(repository, "master", null, null, null, null);
     assertEquals("master", create.getName());
     assertEquals(repository.getId(), create.getRepository().getId());
 
@@ -67,7 +67,8 @@ public class BranchServiceTest extends ServiceTestBase {
     assertEquals("master", fromFind.getName());
     assertEquals(repository.getId(), fromFind.getRepository().getId());
 
-    Branch get = branchService.getUndeletedOrCreateBranch(repository, "master", null, null, null);
+    Branch get =
+        branchService.getUndeletedOrCreateBranch(repository, "master", null, null, null, null);
     assertEquals(create.getId(), get.getId());
   }
 
@@ -82,7 +83,7 @@ public class BranchServiceTest extends ServiceTestBase {
     assertNull(before);
 
     Branch create =
-        branchService.getUndeletedOrCreateBranch(repository, branchName, null, null, null);
+        branchService.getUndeletedOrCreateBranch(repository, branchName, null, null, null, null);
     assertEquals(branchName, create.getName());
     assertEquals(repository.getId(), create.getRepository().getId());
 
@@ -90,7 +91,8 @@ public class BranchServiceTest extends ServiceTestBase {
     assertEquals(branchName, fromFind.getName());
     assertEquals(repository.getId(), fromFind.getRepository().getId());
 
-    Branch get = branchService.getUndeletedOrCreateBranch(repository, branchName, null, null, null);
+    Branch get =
+        branchService.getUndeletedOrCreateBranch(repository, branchName, null, null, null, null);
     assertEquals(create.getId(), get.getId());
   }
 
@@ -100,23 +102,24 @@ public class BranchServiceTest extends ServiceTestBase {
         repositoryService.createRepository(testIdWatcher.getEntityName("repository"));
 
     // Null branch name, don't even attempt it
-    Branch branch = branchService.getUndeletedOrCreateBranch(repository, null, null, null, true);
+    Branch branch =
+        branchService.getUndeletedOrCreateBranch(repository, null, null, null, true, null);
     assertTrue(branchMergeTargetRepository.findByBranch(branch).isEmpty());
 
     // No branchTarget set
-    branch = branchService.getUndeletedOrCreateBranch(repository, "b1", null, null, null);
+    branch = branchService.getUndeletedOrCreateBranch(repository, "b1", null, null, null, null);
     assertTrue(branchMergeTargetRepository.findByBranch(branch).isEmpty());
 
     // Branch target should be true
-    branch = branchService.getUndeletedOrCreateBranch(repository, "b2", null, null, true);
+    branch = branchService.getUndeletedOrCreateBranch(repository, "b2", null, null, true, null);
     assertTrue(branchMergeTargetRepository.findByBranch(branch).get().isTargetsMain());
 
     // Branch target should be false
-    branch = branchService.getUndeletedOrCreateBranch(repository, "b3", null, null, false);
+    branch = branchService.getUndeletedOrCreateBranch(repository, "b3", null, null, false, null);
     assertFalse(branchMergeTargetRepository.findByBranch(branch).get().isTargetsMain());
 
     // Duplicate but change the merge target - should change the branch target.
-    branch = branchService.getUndeletedOrCreateBranch(repository, "b3", null, null, true);
+    branch = branchService.getUndeletedOrCreateBranch(repository, "b3", null, null, true, null);
     assertTrue(branchMergeTargetRepository.findByBranch(branch).get().isTargetsMain());
   }
 }
