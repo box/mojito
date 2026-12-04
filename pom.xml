@@ -23,7 +23,7 @@
         <maven.deploy.version>2.8.2</maven.deploy.version>
         <maven.release.version>2.5.3</maven.release.version>
         <okapi.version>1.45.0</okapi.version>
-        <guava.version>29.0-jre</guava.version>
+        <guava.version>33.7.2-jre</guava.version>
         <aspectj-maven-plugin.version>1.14</aspectj-maven-plugin.version>
         <!-- org.codehaus.mojo doesn't support Java 17+, use fork for now -->
         <aspectj-maven-plugin.group-id>dev.aspectj</aspectj-maven-plugin.group-id>
@@ -49,6 +49,13 @@
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
             <version>${guava.version}</version>
+        </dependency>
+
+        <!-- Guava 33+ no longer pulls jsr305; keep javax.annotation.Nullable on the classpath. -->
+        <dependency>
+            <groupId>com.google.code.findbugs</groupId>
+            <artifactId>jsr305</artifactId>
+            <version>3.0.2</version>
         </dependency>
 
         <dependency>

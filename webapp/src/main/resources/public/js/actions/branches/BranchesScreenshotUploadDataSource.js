@@ -4,7 +4,7 @@ import ScreenshotRun from "../../sdk/entity/ScreenshotRun";
 import BranchesScreenshotUploadActions from "./BranchesScreenshotUploadActions";
 import BranchesStore from "../../stores/branches/BranchesStore";
 import Screenshot, {TextUnit, TmTextUnit} from "../../sdk/entity/Screenshot";
-import uuidv4 from "uuid/v4";
+import { v4 as uuidv4 } from "uuid";
 
 const BranchesScreenshotUploadDataSource = {
 
