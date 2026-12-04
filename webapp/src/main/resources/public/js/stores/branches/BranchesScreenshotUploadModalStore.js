@@ -1,7 +1,7 @@
 import alt from "../../alt";
 import BranchesScreenshotUploadActions from "../../actions/branches/BranchesScreenshotUploadActions";
 import BranchesScreenshotUploadDataSource from "../../actions/branches/BranchesScreenshotUploadDataSource";
-import v4 from "uuid/v4";
+import { v4 } from "uuid";
 import BranchesPageActions from "../../actions/branches/BranchesPageActions";
 
 class BranchesScreenshotUploadModalStore {

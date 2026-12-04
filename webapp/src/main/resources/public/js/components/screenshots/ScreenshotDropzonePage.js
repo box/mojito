@@ -1,7 +1,7 @@
 import React from "react";
 import ImageClient from "../../sdk/ImageClient";
 import { Modal } from "react-bootstrap";
-import uuidv4 from "uuid/v4";
+import { v4 as uuidv4 } from "uuid";
 
 class ScreenshotDropzonePage extends React.Component {
     constructor(props) {

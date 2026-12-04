@@ -38,11 +38,21 @@ function makeBaseConfig(env, argv) {
             publicPath: '/',
             filename: 'js/[name]-[contenthash].js',
             chunkFilename: 'js/[name]-[contenthash].js'
-        }, module: {rules: makeCommonRules(argv)}, plugins: [new HtmlWebpackPlugin({
+        },
+        module: {rules: makeCommonRules(argv)},
+        // Webpack 5.110+ minifies HTML assets by default and runs inline <script>
+        // bodies through the JS minimizer. This template is a server-side Mustache
+        // page ({{{appConfig}}}, {{csrfToken}}), so HTML minify must stay off.
+        optimization: {
+            minimize: isProd ? {html: false} : false
+        },
+        plugins: [new HtmlWebpackPlugin({
             filename: path.resolve(__dirname, './target/classes/templates/index.html'),
             template: 'src/main/resources/templates/index.html',
-            inject: false
-        })], devtool: env.inlineSourceMap ? 'inline-source-map' : false
+            inject: false,
+            minify: false
+        })],
+        devtool: env.inlineSourceMap ? 'inline-source-map' : false
     };
 }
 
