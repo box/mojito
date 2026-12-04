@@ -25,16 +25,6 @@ public interface BranchGitInfoRepository extends JpaRepository<BranchGitInfo, Lo
   List<BranchIdToGitCommit> findGitCommitsByBranchIdIn(
       @Param("branchIds") Collection<Long> branchIds);
 
-  @Query(
-      """
-      select bgi.branch.id
-      from BranchGitInfo bgi
-      where bgi.branch.repository.id = :repositoryId and bgi.branch.name in :branchNames
-      """)
-  List<Long> findBranchIdsByRepositoryIdAndBranchNameIn(
-      @Param("repositoryId") Long repositoryId,
-      @Param("branchNames") Collection<String> branchNames);
-
   /** Bulk delete, so deleting a missing row is a no-op rather than an error. */
   @Modifying
   @Query("delete from BranchGitInfo bgi where bgi.branch.id = :branchId")

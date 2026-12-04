@@ -18,7 +18,6 @@ import com.box.l10n.mojito.service.pollableTask.PollableTaskService;
 import com.box.l10n.mojito.service.repository.RepositoryService;
 import com.box.l10n.mojito.service.tm.search.TextUnitSearcherParameters;
 import com.box.l10n.mojito.test.TestIdWatcher;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -198,8 +197,6 @@ public class BranchGitInfoIntegrationTest extends ServiceTestBase {
     // Simulates two parallel asset jobs of one mainline push deciding to delete the same row
     branchGitInfoService.deleteGitCommit(prBranch);
     branchGitInfoService.deleteGitCommit(prBranch);
-    branchGitInfoService.deleteGitCommitsOfBranchesWithoutTextUnits(
-        repository.getId(), List.of(PR_BRANCH));
 
     assertEquals(Optional.empty(), storedGitCommit(PR_BRANCH));
   }

@@ -6,16 +6,13 @@ import com.box.l10n.mojito.entity.Branch;
 import com.box.l10n.mojito.entity.BranchGitInfo;
 import com.box.l10n.mojito.service.assetTextUnit.AssetTextUnitRepository;
 import java.util.Collection;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -142,65 +139,6 @@ public class BranchGitInfoService {
     }
     return branchGitInfoRepository.findGitCommitsByBranchIdIn(branchIds).stream()
         .collect(Collectors.toMap(BranchIdToGitCommit::branchId, BranchIdToGitCommit::gitCommit));
-  }
-
-  @Transactional(propagation = Propagation.REQUIRES_NEW)
-  void deleteGitCommitIfBranchHasNoTextUnitsInNewTransaction(Long branchId) {
-    boolean branchHasTextUnits =
-        !assetTextUnitRepository
-            .findIdsInLastSuccessfulAssetExtractionsByBranchId(branchId, PageRequest.of(0, 1))
-            .isEmpty();
-
-    if (branchHasTextUnits) {
-      logger.debug("Branch id: {} still provides text units, keep its git commit", branchId);
-      return;
-    }
-
-    logger.debug("Branch id: {} provides no text units, delete its git commit", branchId);
-    branchGitInfoRepository.deleteByBranchId(branchId);
-  }
-
-  /**
-   * Deletes the commits of the given branches that no longer provide the usages of any text unit in
-   * the repository, i.e. that have no asset text unit in the merged extraction of a non-deleted
-   * asset.
-   *
-   * <p>The caller passes the branches that lost text units to another branch while processing a
-   * push. Branches without a stored commit are dropped with a single lookup before any existence
-   * check runs.
-   *
-   * @param repositoryId the repository of the branches
-   * @param branchNames names of the branches that lost text units. {@code null} names (the branch
-   *     without a name) are ignored since that branch never has a stored commit
-   */
-  public void deleteGitCommitsOfBranchesWithoutTextUnits(
-      Long repositoryId, Collection<String> branchNames) {
-    try {
-      List<String> nonNullBranchNames =
-          branchNames.stream().filter(Objects::nonNull).distinct().toList();
-
-      if (nonNullBranchNames.isEmpty()) {
-        return;
-      }
-
-      List<Long> branchIdsWithGitCommit =
-          branchGitInfoRepository.findBranchIdsByRepositoryIdAndBranchNameIn(
-              repositoryId, nonNullBranchNames);
-
-      for (Long branchId : branchIdsWithGitCommit) {
-        try {
-          deleteGitCommitIfBranchHasNoTextUnitsInNewTransaction(branchId);
-        } catch (Exception e) {
-          logger.error("Failed to delete git commit of branch id: {}", branchId, e);
-        }
-      }
-    } catch (Exception e) {
-      logger.error(
-          "Failed to delete git commits of branches without text units, repository id: {}, branches: {}",
-          repositoryId,
-          branchNames,
-          e);
-    }
   }
 
   @Transactional(propagation = Propagation.REQUIRES_NEW)
