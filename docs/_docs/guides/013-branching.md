@@ -125,6 +125,17 @@ trigger a job that will run the following command:
 mojito push -r MyRepo -b branchName -bc branchOwner
 ```
 
+#### Link strings to the pull request's code
+
+When the job pushes the branch with `extraction-diff`, it can also send the commit the strings were extracted from:
+
+```bash
+mojito extraction-diff -c current -b base -p MyRepo -pb branchName -pbc branchOwner -pbgc "$(git rev-parse HEAD)"
+```
+
+Location links in the workbench can then open the pull request's version of the file instead of the default branch,
+where the string doesn't exist yet. See [location links]({{ site.url }}/docs/guides/git-blame-info/#location-links).
+
 ### Slack integration
 
 #### Configuration
