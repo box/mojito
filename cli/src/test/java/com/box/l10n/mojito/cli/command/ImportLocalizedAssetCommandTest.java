@@ -1,5 +1,9 @@
 package com.box.l10n.mojito.cli.command;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
 import com.box.l10n.mojito.cli.CLITestBase;
 import com.box.l10n.mojito.entity.Locale;
 import com.box.l10n.mojito.entity.Repository;
@@ -1081,5 +1085,74 @@ public class ImportLocalizedAssetCommandTest extends CLITestBase {
             "YAML");
 
     checkExpectedGeneratedResources();
+  }
+
+  @Test
+  public void importParallelImportsParentLocaleBeforeChildLocale() throws Exception {
+    Repository repository = createTestRepoUsingRepoService();
+    String sourceDir = getInputResourcesTestDir("source").getAbsolutePath();
+
+    getL10nJCommander().run("push", "-r", repository.getName(), "-s", sourceDir);
+
+    getL10nJCommander()
+        .run(
+            "import",
+            "-r",
+            repository.getName(),
+            "-s",
+            sourceDir,
+            "-t",
+            getInputResourcesTestDir("translations-initial").getAbsolutePath());
+
+    getL10nJCommander()
+        .run(
+            "import",
+            "-r",
+            repository.getName(),
+            "-s",
+            sourceDir,
+            "-t",
+            getInputResourcesTestDir("translations-updated").getAbsolutePath(),
+            "--parallel");
+
+    getL10nJCommander()
+        .run(
+            "pull",
+            "-r",
+            repository.getName(),
+            "-s",
+            sourceDir,
+            "-t",
+            getTargetTestDir().getAbsolutePath());
+
+    checkExpectedGeneratedResources();
+  }
+
+  @Test
+  public void importParallelSkipsChildLocaleWhenParentLocaleFails() throws Exception {
+    Repository repository = createTestRepoUsingRepoService();
+    String sourceDir = getInputResourcesTestDir("source").getAbsolutePath();
+
+    getL10nJCommander().run("push", "-r", repository.getName(), "-s", sourceDir);
+
+    L10nJCommander l10nJCommander = getL10nJCommander();
+    l10nJCommander.run(
+        "import",
+        "-r",
+        repository.getName(),
+        "-s",
+        sourceDir,
+        "-t",
+        getInputResourcesTestDir("translations").getAbsolutePath(),
+        "--parallel");
+
+    assertEquals(1, l10nJCommander.getExitCode());
+    String output = outputCapture.toString();
+    assertTrue(output.contains("values-fr-rFR/strings.xml: import job "));
+    assertTrue(
+        output.contains("values-fr-rCA/strings.xml: skipped, the parent locale import failed"));
+    String outputBeforeFailedImports = output.substring(0, output.indexOf("Failed imports:"));
+    assertFalse(outputBeforeFailedImports.contains("values-fr-rCA/strings.xml"));
+    assertFalse(output.contains("values-ja-rJP/strings.xml: "));
   }
 }
