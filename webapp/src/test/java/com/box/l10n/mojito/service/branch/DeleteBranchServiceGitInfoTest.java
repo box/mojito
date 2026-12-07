@@ -44,7 +44,9 @@ public class DeleteBranchServiceGitInfoTest {
         new DeleteBranchService(
             branchRepository,
             assetService,
-            new BranchGitInfoService(branchGitInfoRepository, assetTextUnitRepository));
+            new BranchGitInfoService(
+                branchGitInfoRepository,
+                new BranchGitInfoWriter(branchGitInfoRepository, assetTextUnitRepository)));
 
     branch = new Branch();
     branch.setId(1L);

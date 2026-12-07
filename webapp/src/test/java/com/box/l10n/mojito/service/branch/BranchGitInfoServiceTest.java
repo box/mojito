@@ -49,7 +49,9 @@ public class BranchGitInfoServiceTest {
   public void setUp() {
     mocks = MockitoAnnotations.openMocks(this);
     branchGitInfoService =
-        new BranchGitInfoService(branchGitInfoRepository, assetTextUnitRepository);
+        new BranchGitInfoService(
+            branchGitInfoRepository,
+            new BranchGitInfoWriter(branchGitInfoRepository, assetTextUnitRepository));
 
     branch = new Branch();
     branch.setId(1L);

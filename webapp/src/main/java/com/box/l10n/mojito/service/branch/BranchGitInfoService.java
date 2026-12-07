@@ -3,8 +3,6 @@ package com.box.l10n.mojito.service.branch;
 import static com.box.l10n.mojito.service.assetExtraction.AssetExtractionService.PRIMARY_BRANCH;
 
 import com.box.l10n.mojito.entity.Branch;
-import com.box.l10n.mojito.entity.BranchGitInfo;
-import com.box.l10n.mojito.service.assetTextUnit.AssetTextUnitRepository;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Map;
@@ -14,8 +12,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Stores the Git commit a {@link Branch}'s strings were extracted from, so that location links can
@@ -23,7 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>The commit only improves links: no method of this service throws on a storage failure. Errors
  * are logged and the caller (an asset import, an asset extraction or a branch deletion) continues.
- * Each write runs in its own transaction so that a failure cannot roll back the caller's work.
+ * Each write runs in its own transaction, through {@link BranchGitInfoWriter}, so that a failure
+ * cannot roll back the caller's work.
  */
 @Service
 public class BranchGitInfoService {
@@ -36,13 +33,12 @@ public class BranchGitInfoService {
 
   private final BranchGitInfoRepository branchGitInfoRepository;
 
-  private final AssetTextUnitRepository assetTextUnitRepository;
+  private final BranchGitInfoWriter branchGitInfoWriter;
 
   public BranchGitInfoService(
-      BranchGitInfoRepository branchGitInfoRepository,
-      AssetTextUnitRepository assetTextUnitRepository) {
+      BranchGitInfoRepository branchGitInfoRepository, BranchGitInfoWriter branchGitInfoWriter) {
     this.branchGitInfoRepository = branchGitInfoRepository;
-    this.assetTextUnitRepository = assetTextUnitRepository;
+    this.branchGitInfoWriter = branchGitInfoWriter;
   }
 
   /**
@@ -53,28 +49,6 @@ public class BranchGitInfoService {
       return null;
     }
     return gitCommit.toLowerCase(Locale.ROOT);
-  }
-
-  @Transactional(propagation = Propagation.REQUIRES_NEW)
-  void saveGitCommitInNewTransaction(Branch branch, String gitCommit) {
-    BranchGitInfo branchGitInfo =
-        branchGitInfoRepository
-            .findByBranch(branch)
-            .orElseGet(
-                () -> {
-                  BranchGitInfo newBranchGitInfo = new BranchGitInfo();
-                  newBranchGitInfo.setBranch(branch);
-                  return newBranchGitInfo;
-                });
-
-    if (gitCommit.equals(branchGitInfo.getGitCommit())) {
-      logger.debug("Git commit of branch '{}' is unchanged", branch.getName());
-      return;
-    }
-
-    logger.debug("Save git commit '{}' for branch '{}'", gitCommit, branch.getName());
-    branchGitInfo.setGitCommit(gitCommit);
-    branchGitInfoRepository.saveAndFlush(branchGitInfo);
   }
 
   /**
@@ -112,12 +86,12 @@ public class BranchGitInfoService {
 
     try {
       try {
-        saveGitCommitInNewTransaction(branch, normalizedGitCommit);
+        branchGitInfoWriter.saveGitCommit(branch, normalizedGitCommit);
       } catch (DataIntegrityViolationException e) {
         logger.info(
             "Git commit of branch '{}' was saved concurrently, retry as an update",
             branch.getName());
-        saveGitCommitInNewTransaction(branch, normalizedGitCommit);
+        branchGitInfoWriter.saveGitCommit(branch, normalizedGitCommit);
       }
     } catch (Exception e) {
       logger.error(
@@ -141,19 +115,13 @@ public class BranchGitInfoService {
         .collect(Collectors.toMap(BranchIdToGitCommit::branchId, BranchIdToGitCommit::gitCommit));
   }
 
-  @Transactional(propagation = Propagation.REQUIRES_NEW)
-  void deleteGitCommitInNewTransaction(Long branchId) {
-    int deleted = branchGitInfoRepository.deleteByBranchId(branchId);
-    logger.debug("Deleted {} git commit row(s) for branch id: {}", deleted, branchId);
-  }
-
   /**
    * Deletes the commit of a branch, if any. Used when the branch is deleted: a later push that
    * undeletes the branch must not pair its new usages with the old commit.
    */
   public void deleteGitCommit(Branch branch) {
     try {
-      deleteGitCommitInNewTransaction(branch.getId());
+      branchGitInfoWriter.deleteGitCommit(branch.getId());
     } catch (Exception e) {
       logger.error("Failed to delete git commit of branch id: {}", branch.getId(), e);
     }
