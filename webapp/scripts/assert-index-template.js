@@ -4,10 +4,15 @@
  * templates/index.html (inline <script> is otherwise run through the JS minimizer).
  *
  * Run after a production `webpack` build that emits target/classes/templates/index.html.
+ * Tokens are taken from the source template so this stays in sync automatically.
  */
 const fs = require('fs');
 const path = require('path');
 
+const srcPath = path.resolve(
+  __dirname,
+  '../src/main/resources/templates/index.html'
+);
 const indexPath = path.resolve(
   __dirname,
   '../target/classes/templates/index.html'
@@ -21,16 +26,27 @@ if (!fs.existsSync(indexPath)) {
   process.exit(1);
 }
 
+if (!fs.existsSync(srcPath)) {
+  console.error(`assert-index-template: missing source template at ${srcPath}`);
+  process.exit(1);
+}
+
+const source = fs.readFileSync(srcPath, 'utf8');
 const html = fs.readFileSync(indexPath, 'utf8');
 
-const requiredSnippets = [
-  'APP_CONFIG = {{{appConfig}}};',
-  "CSRF_TOKEN = '{{csrfToken}}';",
-  'lang="{{locale}}"',
-  '{{contextPath}}',
+// Match Mustache {{token}} and {{{token}}} from the source template.
+const required = [
+  ...new Set(source.match(/\{\{\{?[^}]+\}?\}\}/g) || []),
 ];
 
-const missing = requiredSnippets.filter((snippet) => !html.includes(snippet));
+if (required.length === 0) {
+  console.error(
+    'assert-index-template: source template has no Mustache tokens to check'
+  );
+  process.exit(1);
+}
+
+const missing = required.filter((token) => !html.includes(token));
 
 if (missing.length > 0) {
   console.error(
@@ -42,5 +58,5 @@ if (missing.length > 0) {
 }
 
 console.log(
-  'assert-index-template: Mustache placeholders preserved in built index.html'
+  `assert-index-template: ${required.length} Mustache token(s) preserved in built index.html`
 );
