@@ -1,5 +1,6 @@
 package com.box.l10n.mojito.service.assetintegritychecker.integritychecker;
 
+import com.google.common.collect.ImmutableList;
 import java.util.ArrayDeque;
 
 /**
@@ -19,6 +20,11 @@ public class MessageFormatDoubleBracesIntegrityChecker extends MessageFormatInte
     verifyEqualNumberOfBraces(source);
     verifyEqualNumberOfBraces(content);
     super.check(replaceDoubleBracesWithSingle(source), replaceDoubleBracesWithSingle(content));
+  }
+
+  @Override
+  protected ImmutableList<String> topLevelArgumentNames(String content) {
+    return super.topLevelArgumentNames(replaceDoubleBracesWithSingle(content));
   }
 
   private void verifyEqualNumberOfBraces(String str) throws MessageFormatIntegrityCheckerException {

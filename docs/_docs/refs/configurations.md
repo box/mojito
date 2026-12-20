@@ -182,7 +182,7 @@ Scheme names are HttpClient 5 authentication scheme names, such as `Basic` and `
 AI review uses the same OpenAI client and proxy settings under the `l10n.ai-review.*` prefix:
 
     l10n.ai-review.openai-client-token=${OPENAI_API_KEY}
-    l10n.ai-review.model-name=gpt-4o-2024-08-06
+    l10n.ai-review.model-name=gpt-6-luna
     l10n.ai-review.proxy-host=proxy.example.com
     l10n.ai-review.proxy-port=3128
     l10n.ai-review.proxy-user=proxy-user
