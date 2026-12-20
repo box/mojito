@@ -7,11 +7,14 @@ import com.box.l10n.mojito.entity.TMTextUnit;
 import com.box.l10n.mojito.service.asset.AssetRepository;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.IntegrityCheckException;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.IntegrityCheckerFactory;
+import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.MessageFormatIntegrityChecker;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.PluralIntegrityCheckerRelaxer;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.TextUnitIntegrityChecker;
+import java.util.List;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
@@ -21,6 +24,9 @@ import org.springframework.stereotype.Component;
 public class TMTextUnitIntegrityCheckService {
   /** logger */
   static Logger logger = getLogger(TMTextUnitIntegrityCheckService.class);
+
+  @Value("${l10n.workbench.warn-on-missing-plural-forms:false}")
+  boolean warnOnMissingPluralForms;
 
   @Autowired IntegrityCheckerFactory integrityCheckerFactory;
 
@@ -36,6 +42,12 @@ public class TMTextUnitIntegrityCheckService {
    * @throws IntegrityCheckException
    */
   public void checkTMTextUnitIntegrity(Long tmTextUnitId, String contentToCheck)
+      throws IntegrityCheckException {
+    checkTMTextUnitIntegrity(tmTextUnitId, contentToCheck, null);
+  }
+
+  public List<IcuPluralWarning> checkTMTextUnitIntegrity(
+      Long tmTextUnitId, String contentToCheck, String targetLocale)
       throws IntegrityCheckException {
     logger.debug("Checking Integrity of the TMTextUnit");
 
@@ -67,5 +79,12 @@ public class TMTextUnitIntegrityCheckService {
         }
       }
     }
+
+    if (warnOnMissingPluralForms
+        && textUnitCheckers.stream()
+            .anyMatch(checker -> checker.getClass() == MessageFormatIntegrityChecker.class)) {
+      return IcuPluralWarning.find(contentToCheck, targetLocale);
+    }
+    return List.of();
   }
 }

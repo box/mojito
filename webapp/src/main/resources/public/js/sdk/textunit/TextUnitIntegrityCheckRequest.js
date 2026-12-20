@@ -5,5 +5,6 @@ export default class TextUnitIntegrityCheckRequest {
 
         /** @type {String} */
         this.content = "";
+        this.targetLocale = null;
     }
 }

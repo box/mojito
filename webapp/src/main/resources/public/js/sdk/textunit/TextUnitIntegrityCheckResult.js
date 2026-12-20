@@ -5,6 +5,7 @@ export default class TextUnitIntegrityCheckResult {
 
         /** @type {String} */
         this.failureDetail = "";
+        this.pluralWarnings = (data && data.pluralWarnings) || [];
 
         if (data) {
             this.checkResult = data.checkResult;

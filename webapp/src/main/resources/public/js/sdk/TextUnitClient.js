@@ -71,6 +71,7 @@ class TextUnitClient extends BaseClient {
         let request = new TextUnitIntegrityCheckRequest();
         request.content = textUnit.getTarget();
         request.tmTextUnitId = textUnit.getTmTextUnitId();
+        request.targetLocale = textUnit.getTargetLocale();
 
         return this.post(this.getUrl() + '/check', request).then(function (jsonTextUnit) {
             return new TextUnitIntegrityCheckResult(jsonTextUnit);
