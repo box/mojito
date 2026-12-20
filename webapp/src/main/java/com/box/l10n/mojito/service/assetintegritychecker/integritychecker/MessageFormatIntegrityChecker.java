@@ -3,7 +3,9 @@ package com.box.l10n.mojito.service.assetintegritychecker.integritychecker;
 import com.ibm.icu.text.MessageFormat;
 import com.ibm.icu.text.MessagePattern;
 import com.ibm.icu.text.MessagePattern.Part;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -73,6 +75,31 @@ public class MessageFormatIntegrityChecker extends AbstractTextUnitIntegrityChec
               + ", expected: "
               + sourceArgumentNames);
     }
+
+    if (numberSourceFormats > sourceArgumentNames.size()) {
+      Map<String, Integer> sourceCounts = topLevelArgumentCounts(sourceContent);
+      Map<String, Integer> targetCounts = topLevelArgumentCounts(targetContent);
+      if (!sourceCounts.equals(targetCounts)) {
+        throw new MessageFormatIntegrityCheckerException(
+            "Target placeholder counts do not match source. Found: "
+                + targetCounts
+                + ", expected: "
+                + sourceCounts);
+      }
+    }
+  }
+
+  private Map<String, Integer> topLevelArgumentCounts(String content) {
+    MessagePattern pattern = new MessagePattern(content);
+    Map<String, Integer> counts = new TreeMap<>();
+    for (int i = 0; i < pattern.countParts(); i++) {
+      if (pattern.getPartType(i) == Part.Type.ARG_START) {
+        String name = pattern.getSubstring(pattern.getPart(i + 1));
+        counts.merge(name, 1, Integer::sum);
+        i = pattern.getLimitPartIndex(i);
+      }
+    }
+    return counts;
   }
 
   /**
