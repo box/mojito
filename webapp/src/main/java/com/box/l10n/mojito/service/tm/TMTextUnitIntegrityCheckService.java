@@ -7,8 +7,10 @@ import com.box.l10n.mojito.entity.TMTextUnit;
 import com.box.l10n.mojito.service.asset.AssetRepository;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.IntegrityCheckException;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.IntegrityCheckerFactory;
+import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.MessageFormatIntegrityChecker;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.PluralIntegrityCheckerRelaxer;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.TextUnitIntegrityChecker;
+import java.util.List;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +31,17 @@ public class TMTextUnitIntegrityCheckService {
   @Autowired TMTextUnitRepository tmTextUnitRepository;
 
   @Autowired PluralIntegrityCheckerRelaxer pluralIntegrityCheckerRelaxer;
+
+  public List<MessageFormatIntegrityChecker> getMessageFormatCheckers(Long assetId) {
+    if (assetId == null) {
+      return List.of();
+    }
+    return assetRepository.findById(assetId).stream()
+        .flatMap(asset -> integrityCheckerFactory.getTextUnitCheckers(asset).stream())
+        .filter(MessageFormatIntegrityChecker.class::isInstance)
+        .map(MessageFormatIntegrityChecker.class::cast)
+        .toList();
+  }
 
   /**
    * Checks the integrity of the content given the {@link com.box.l10n.mojito.entity.TMTextUnit#id}

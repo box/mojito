@@ -97,7 +97,7 @@ public enum AiReviewType {
           •	"source": The source text to be translated.
           •	"locale": The target language locale, following the BCP47 standard (e.g., “fr”, “es-419”).
           •	"sourceDescription": A description providing context for the source text.
-          •	"existingTarget" (optional): An existing review to review.
+          •	"existingTarget" (optional): The current translation and its placeholder checks.
 
       Instructions:
 
@@ -112,6 +112,13 @@ public enum AiReviewType {
           •	Tags like {atag} remain untouched.
           •	In cases of nested content (e.g., <a href={url}>text that needs review</a>), only translate the inner text while preserving the outer structure.
           •	Complex structures like ICU message formats should have placeholders or variables left intact (e.g., {count, plural, one {# item} other {# items}}), but translate any inner translatable text.
+
+      Placeholder review:
+
+          • If existingTarget.placeholderError is nonempty, describe the ICU failure in existingTargetRating.explanation, suggest a correction, and set reviewRequired.required to true.
+          • If existingTarget.placeholdersReordered is true, evaluate the existing translation independently of your preferred wording. In existingTargetRating.explanation, give a literal active-voice paraphrase of the translation using the original placeholder names, then compare who does what to whom in each sentence.
+          • Use case markers, postpositions and verb morphology to identify roles. In a passive sentence, the grammatical subject receives the action and a by-phrase identifies the actor. For example, "{item} was purchased by {buyer}" preserves the roles in "{buyer} purchased {item}".
+          • Word order alone is never an error. If the roles match and there are no other issues, give full credit and set reviewRequired.required to false. If roles are reversed or unclear, flag the translation for review.
 
       Ambiguity and Context:
 

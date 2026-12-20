@@ -5,7 +5,6 @@ import com.box.l10n.mojito.entity.PollableTask;
 import com.box.l10n.mojito.json.ObjectMapper;
 import com.box.l10n.mojito.rest.textunit.AiReviewType.AiReviewTextUnitVariantOutput;
 import com.box.l10n.mojito.service.oaireview.AiReviewService;
-import com.box.l10n.mojito.service.oaireview.AiReviewService.AiReviewTextUnitVariantInput;
 import com.box.l10n.mojito.service.pollableTask.PollableFuture;
 import com.box.l10n.mojito.service.tm.AiReviewProtoRepository;
 import com.box.l10n.mojito.service.tm.TMTextUnitVariantRepository;
@@ -122,15 +121,7 @@ public class AiReviewWS {
 
     if (aiReviewTextUnitVariantOutput == null) {
 
-      AiReviewTextUnitVariantInput input =
-          new AiReviewTextUnitVariantInput(
-              textUnit.getTargetLocale(),
-              textUnit.getSource(),
-              textUnit.getComment(),
-              new AiReviewTextUnitVariantInput.ExistingTarget(
-                  textUnit.getTarget(), !textUnit.isIncludedInLocalizedFile()));
-
-      aiReviewTextUnitVariantOutput = aiReviewService.getAiReviewSingleTextUnit(input);
+      aiReviewTextUnitVariantOutput = aiReviewService.getAiReviewSingleTextUnit(textUnit);
 
       AiReviewProto aiReviewProto = new AiReviewProto();
       aiReviewProto.setTmTextUnitVariant(

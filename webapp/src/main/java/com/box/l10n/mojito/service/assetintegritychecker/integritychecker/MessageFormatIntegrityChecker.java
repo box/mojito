@@ -1,5 +1,7 @@
 package com.box.l10n.mojito.service.assetintegritychecker.integritychecker;
 
+import com.google.common.collect.HashMultiset;
+import com.google.common.collect.ImmutableList;
 import com.ibm.icu.text.MessageFormat;
 import com.ibm.icu.text.MessagePattern;
 import com.ibm.icu.text.MessagePattern.Part;
@@ -141,5 +143,36 @@ public class MessageFormatIntegrityChecker extends AbstractTextUnitIntegrityChec
 
     localizableString.setLocalizableString(localizable.toString());
     return localizableString;
+  }
+
+  public boolean checkAndDetectReordering(String source, String target) {
+    check(source, target);
+    var sourceNames = topLevelArgumentNames(source);
+    var targetNames = topLevelArgumentNames(target);
+    if (sourceNames.equals(targetNames)) {
+      return false;
+    }
+    var sourceCounts = HashMultiset.create(sourceNames);
+    var targetCounts = HashMultiset.create(targetNames);
+    if (!sourceCounts.equals(targetCounts)) {
+      throw new MessageFormatIntegrityCheckerException(
+          "Target placeholder counts do not match source. Found: "
+              + targetCounts
+              + ", expected: "
+              + sourceCounts);
+    }
+    return true;
+  }
+
+  protected ImmutableList<String> topLevelArgumentNames(String content) {
+    MessagePattern pattern = new MessagePattern(content);
+    ImmutableList.Builder<String> names = ImmutableList.builder();
+    for (int i = 0; i < pattern.countParts(); i++) {
+      if (pattern.getPartType(i) == Part.Type.ARG_START) {
+        names.add(pattern.getSubstring(pattern.getPart(i + 1)));
+        i = pattern.getLimitPartIndex(i);
+      }
+    }
+    return names.build();
   }
 }
