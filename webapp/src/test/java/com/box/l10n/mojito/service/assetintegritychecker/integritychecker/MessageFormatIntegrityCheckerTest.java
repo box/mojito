@@ -1,6 +1,7 @@
 package com.box.l10n.mojito.service.assetintegritychecker.integritychecker;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
 
 import com.google.common.collect.ImmutableMap;
@@ -109,28 +110,50 @@ public class MessageFormatIntegrityCheckerTest {
     }
   }
 
-  /**
-   * This test actually pass but ideally it should fail.
-   *
-   * <p>ICU doesn't provide public API to iterate on each format name. It only provides a method
-   * that return argument names as a Set hence we can simply implements this check.
-   *
-   * @throws MessageFormatIntegrityCheckerException
-   */
   @Test
-  public void testNamedParametersChangedButWithDuplicates()
-      throws MessageFormatIntegrityCheckerException {
-
+  public void testRepeatedNumberedPlaceholderChanged() {
     MessageFormatIntegrityChecker checker = new MessageFormatIntegrityChecker();
-    String source = "{1} {1} {2}";
-    String target = "{1} {2} {2}";
 
-    try {
-      checker.check(source, target);
-      // fail("Exception must be thrown");
-    } catch (MessageFormatIntegrityCheckerException e) {
-      // assertEquals("Different placeholder name in source and target", e.getMessage());
-    }
+    MessageFormatIntegrityCheckerException error =
+        assertThrows(
+            MessageFormatIntegrityCheckerException.class,
+            () -> checker.check("{1} {1} {2}", "{1} {2} {2}"));
+
+    assertEquals(
+        "Target placeholder counts do not match source. Found: {1=1, 2=2}, expected: {1=2, 2=1}",
+        error.getMessage());
+  }
+
+  @Test
+  public void testRepeatedNamedPlaceholderChanged() {
+    MessageFormatIntegrityChecker checker = new MessageFormatIntegrityChecker();
+
+    assertThrows(
+        MessageFormatIntegrityCheckerException.class,
+        () -> checker.check("{sender} {recipient} {sender}", "{sender} {recipient} {recipient}"));
+  }
+
+  @Test
+  public void testRepeatedPlaceholdersCanBeReordered() {
+    MessageFormatIntegrityChecker checker = new MessageFormatIntegrityChecker();
+
+    checker.check("{date,date} {date,time} {user}", "{user} {date,time} {date,date}");
+  }
+
+  @Test
+  public void testQuotedPlaceholdersDoNotAffectCounts() {
+    MessageFormatIntegrityChecker checker = new MessageFormatIntegrityChecker();
+
+    checker.check("{a} {a} {b} '{a}'", "{a} {a} {b} '{b}'");
+  }
+
+  @Test
+  public void testAdditionalPluralFormsDoNotAffectTopLevelCounts() {
+    MessageFormatIntegrityChecker checker = new MessageFormatIntegrityChecker();
+
+    checker.check(
+        "{name} {name} {n, plural, other{{name}}}",
+        "{name} {name} {n, plural, one{{name}} other{{name}}}");
   }
 
   @Test(expected = IntegrityCheckException.class)
