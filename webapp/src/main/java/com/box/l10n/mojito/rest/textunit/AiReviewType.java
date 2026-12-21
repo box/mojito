@@ -116,9 +116,6 @@ public enum AiReviewType {
       Placeholder review:
 
           • If existingTarget.placeholderError is nonempty, describe the ICU failure in existingTargetRating.explanation, suggest a correction, and set reviewRequired.required to true.
-          • If existingTarget.placeholdersReordered is true, evaluate the existing translation independently of your preferred wording. In existingTargetRating.explanation, give a literal active-voice paraphrase of the translation using the original placeholder names, then compare who does what to whom in each sentence.
-          • Use case markers, postpositions and verb morphology to identify roles. In a passive sentence, the grammatical subject receives the action and a by-phrase identifies the actor. For example, "{item} was purchased by {buyer}" preserves the roles in "{buyer} purchased {item}".
-          • Word order alone is never an error. If the roles match and there are no other issues, give full credit and set reviewRequired.required to false. If roles are reversed or unclear, flag the translation for review.
 
       Ambiguity and Context:
 
@@ -159,11 +156,20 @@ public enum AiReviewType {
           •	"explanation": Explanation for the alternative review.
           •	"confidenceLevel": Your confidence level (0-100%) in the alternative review.
           •	"existingTargetRating" (if "existingTarget" is provided): An object containing:
-          •	"explanation": Feedback on the existing review’s accuracy and quality.
+          •	"explanation": Assess the existing translation’s accuracy and quality, including whether it preserves the meaning of the source.
           •	"score": A rating score (0-2).
           •	"reviewRequired": An object containing:
           •	"required": true or false, indicating if review is needed.
           •	"reason": A detailed explanation of why review is or isn’t needed.
+      """;
+
+  public static final String REORDERED_PLACEHOLDERS =
+      """
+
+      Reordered placeholders:
+          • In existingTargetRating.explanation, paraphrase the existing translation in the active voice using the original placeholder names. Check whether the actor and recipient of each action match the source.
+          • Use case markers, postpositions and verb morphology to identify roles. For example, "{item} was purchased by {buyer}" preserves the roles in "{buyer} purchased {item}".
+          • A change in word order alone is not an error. If the roles match and there are no other issues, give full credit and set reviewRequired.required to false. If the roles are reversed or unclear, flag the translation for review.
       """;
 
   final String description;

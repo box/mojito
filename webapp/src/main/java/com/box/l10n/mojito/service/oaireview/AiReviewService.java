@@ -170,6 +170,12 @@ public class AiReviewService {
         boolean placeholdersReordered,
         String placeholderError) {}
 
+    String reviewPrompt(String basePrompt) {
+      return existingTarget.placeholdersReordered()
+          ? basePrompt + AiReviewType.REORDERED_PLACEHOLDERS
+          : basePrompt;
+    }
+
     static AiReviewTextUnitVariantInput from(
         TextUnitDTO unit, List<MessageFormatIntegrityChecker> checkers) {
       boolean reordered = false;
@@ -218,7 +224,9 @@ public class AiReviewService {
             .maxCompletionTokens(MAX_COMPLETION_TOKENS)
             .messages(
                 List.of(
-                    systemMessageBuilder().content(AiReviewType.PROMPT_ALL).build(),
+                    systemMessageBuilder()
+                        .content(input.reviewPrompt(AiReviewType.PROMPT_ALL))
+                        .build(),
                     userMessageBuilder().content(inputAsJsonString).build()))
             .responseFormat(
                 new OpenAIClient.ChatCompletionsRequest.JsonFormat(
@@ -506,7 +514,9 @@ public class AiReviewService {
             .maxCompletionTokens(MAX_COMPLETION_TOKENS)
             .messages(
                 List.of(
-                    systemMessageBuilder().content(AiReviewType.PROMPT_ALL).build(),
+                    systemMessageBuilder()
+                        .content(aiReviewTextUnitVariantInput.reviewPrompt(AiReviewType.PROMPT_ALL))
+                        .build(),
                     userMessageBuilder().content(inputAsJsonString).build()))
             .responseFormat(
                 new ChatCompletionsRequest.JsonFormat(
@@ -778,11 +788,13 @@ public class AiReviewService {
         .map(
             textUnitDTO -> {
               String inputAsJsonString;
+              String reviewPrompt = prompt;
 
               if (forTextUnitVariantReview) {
                 AiReviewTextUnitVariantInput aiReviewTextUnitVariantInput =
                     AiReviewTextUnitVariantInput.from(
                         textUnitDTO, checkers.get(textUnitDTO.getAssetId()));
+                reviewPrompt = aiReviewTextUnitVariantInput.reviewPrompt(prompt);
                 inputAsJsonString =
                     objectMapper.writeValueAsStringUnchecked(aiReviewTextUnitVariantInput);
               } else {
@@ -803,7 +815,7 @@ public class AiReviewService {
                       .temperature(getTemperatureForReasoningModels(reviewModel))
                       .messages(
                           List.of(
-                              systemMessageBuilder().content(prompt).build(),
+                              systemMessageBuilder().content(reviewPrompt).build(),
                               userMessageBuilder().content(inputAsJsonString).build()))
                       .responseFormat(
                           new ChatCompletionsRequest.JsonFormat(

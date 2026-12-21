@@ -47,6 +47,13 @@ public class OpenAIClientTest {
   @Test
   public void testTemperatureForReasoningModels() {
     assertEquals(1f, OpenAIClient.TemperatureHelper.getTemperatureForReasoningModels("gpt-6-luna"));
+    assertEquals(
+        1f,
+        OpenAIClient.TemperatureHelper.getTemperatureForReasoningModels("gpt-6-luna-2026-01-01"));
+    assertEquals(
+        1f, OpenAIClient.TemperatureHelper.getTemperatureForReasoningModels("gpt-6-luna-latest"));
+    assertEquals(
+        0f, OpenAIClient.TemperatureHelper.getTemperatureForReasoningModels("gpt-6-lunar"));
     assertEquals(0f, OpenAIClient.TemperatureHelper.getTemperatureForReasoningModels("gpt-4.1"));
   }
 
