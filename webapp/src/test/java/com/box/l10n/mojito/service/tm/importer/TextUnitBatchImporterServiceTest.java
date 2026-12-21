@@ -15,6 +15,8 @@ import com.box.l10n.mojito.entity.RepoType;
 import com.box.l10n.mojito.entity.RepoTypeIntegrityChecker;
 import com.box.l10n.mojito.entity.Repository;
 import com.box.l10n.mojito.entity.RepositoryLocale;
+import com.box.l10n.mojito.entity.TMTextUnitVariant;
+import com.box.l10n.mojito.entity.TMTextUnitVariantComment;
 import com.box.l10n.mojito.service.asset.VirtualAsset;
 import com.box.l10n.mojito.service.asset.VirtualAssetBadRequestException;
 import com.box.l10n.mojito.service.asset.VirtualAssetService;
@@ -32,6 +34,7 @@ import com.box.l10n.mojito.service.repository.RepositoryService;
 import com.box.l10n.mojito.service.repotype.RepoTypeService;
 import com.box.l10n.mojito.service.tm.TMService;
 import com.box.l10n.mojito.service.tm.TMTestData;
+import com.box.l10n.mojito.service.tm.TMTextUnitVariantCommentRepository;
 import com.box.l10n.mojito.service.tm.search.TextUnitDTO;
 import com.box.l10n.mojito.service.tm.search.TextUnitSearcher;
 import com.box.l10n.mojito.service.tm.search.TextUnitSearcherParameters;
@@ -71,6 +74,8 @@ public class TextUnitBatchImporterServiceTest extends ServiceTestBase {
   @Autowired VirtualAssetService virtualAssetService;
 
   @Autowired TMService tmService;
+
+  @Autowired TMTextUnitVariantCommentRepository variantCommentRepository;
 
   @Autowired AssetExtractionRepository assetExtractionRepository;
 
@@ -507,6 +512,23 @@ public class TextUnitBatchImporterServiceTest extends ServiceTestBase {
     assertFalse(
         "Should be excluded with broken placeholder",
         textUnitDTOs.get(0).isIncludedInLocalizedFile());
+
+    textUnitDTO.setTarget("with {placeholder} and {placeholder}");
+    textUnitBatchImporterService
+        .asyncImportTextUnits(List.of(textUnitDTO), fromLegacy(false, false))
+        .get();
+
+    TextUnitDTO repeated = textUnitSearcher.search(textUnitSearcherParameters).getFirst();
+    assertFalse(repeated.isIncludedInLocalizedFile());
+    assertEquals(TMTextUnitVariant.Status.TRANSLATION_NEEDED, repeated.getStatus());
+    assertEquals(
+        List.of(TMTextUnitVariantComment.Severity.WARNING),
+        variantCommentRepository
+            .findAllByTmTextUnitVariant_id(repeated.getTmTextUnitVariantId())
+            .stream()
+            .filter(comment -> comment.getType() == TMTextUnitVariantComment.Type.INTEGRITY_CHECK)
+            .map(TMTextUnitVariantComment::getSeverity)
+            .toList());
 
     textUnitDTO.setTarget("with fixed {placeholder}");
     asyncImportTextUnits =

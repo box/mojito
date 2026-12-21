@@ -13,7 +13,6 @@ import com.box.l10n.mojito.entity.Repository;
 import com.box.l10n.mojito.entity.TMTextUnitCurrentVariant;
 import com.box.l10n.mojito.entity.TMTextUnitVariant.Status;
 import com.box.l10n.mojito.entity.TMTextUnitVariantComment;
-import com.box.l10n.mojito.entity.TMTextUnitVariantComment.Severity;
 import com.box.l10n.mojito.entity.security.user.User;
 import com.box.l10n.mojito.quartz.QuartzPollableTaskScheduler;
 import com.box.l10n.mojito.security.AuditorAwareImpl;
@@ -515,7 +514,7 @@ public class TextUnitBatchImporterService {
             }
 
             TMTextUnitVariantComment tmTextUnitVariantComment = new TMTextUnitVariantComment();
-            tmTextUnitVariantComment.setSeverity(Severity.ERROR);
+            tmTextUnitVariantComment.setSeverity(ice.getSeverity());
             tmTextUnitVariantComment.setType(TMTextUnitVariantComment.Type.INTEGRITY_CHECK);
             tmTextUnitVariantComment.setContent(ice.getMessage());
             textUnitForBatchImport.getTmTextUnitVariantComments().add(tmTextUnitVariantComment);

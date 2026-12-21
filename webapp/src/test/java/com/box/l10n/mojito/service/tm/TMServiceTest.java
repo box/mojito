@@ -478,6 +478,49 @@ public class TMServiceTest extends ServiceTestBase {
   }
 
   @Test
+  public void testRepeatedPlaceholderWarningRejectsXliffTranslation() throws Exception {
+    createTestData();
+    Locale locale = repositoryService.addRepositoryLocale(repository, "tr-TR").getLocale();
+    AssetIntegrityChecker checker = new AssetIntegrityChecker();
+    checker.setAssetExtension("xliff");
+    checker.setIntegrityCheckerType(IntegrityCheckerType.MESSAGE_FORMAT);
+    repositoryService.updateAssetIntegrityCheckers(repository, Sets.newHashSet(checker));
+
+    TMTextUnit unit =
+        tmService.addTMTextUnit(
+            tmId, assetId, "team", "{team} was created. {team} has 5 members.", null);
+    String tag = locale.getBcp47Tag();
+    String xliff =
+        xliffDataFactory.generateTargetXliff(
+            List.of(
+                xliffDataFactory.createTextUnit(
+                    unit.getId(),
+                    unit.getName(),
+                    unit.getContent(),
+                    null,
+                    "{team} oluşturuldu. Artık 5 üyesi var.",
+                    tag,
+                    XliffState.TRANSLATED)),
+            tag);
+
+    tmService.updateTMWithXLIFFById(xliff, null);
+
+    TMTextUnitVariant variant =
+        tmTextUnitCurrentVariantRepository
+            .findByLocale_IdAndTmTextUnit_Id(locale.getId(), unit.getId())
+            .getTmTextUnitVariant();
+    assertFalse(variant.isIncludedInLocalizedFile());
+    assertEquals(TMTextUnitVariant.Status.TRANSLATION_NEEDED, variant.getStatus());
+    TMTextUnitVariantComment comment =
+        tmTextUnitVariantCommentRepository.findAllByTmTextUnitVariant_id(variant.getId()).stream()
+            .filter(c -> c.getType() == TMTextUnitVariantComment.Type.INTEGRITY_CHECK)
+            .findFirst()
+            .orElseThrow();
+    assertEquals(TMTextUnitVariantComment.Severity.WARNING, comment.getSeverity());
+    assertTrue(comment.getContent().contains("team=2"));
+  }
+
+  @Test
   public void testUpdateTMWithLocalizedXLIFFWithQualityCheckErrors()
       throws RepositoryNameAlreadyUsedException {
     createTestData();

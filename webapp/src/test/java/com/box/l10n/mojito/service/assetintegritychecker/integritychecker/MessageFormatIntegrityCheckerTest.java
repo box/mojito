@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
 
+import com.box.l10n.mojito.entity.TMTextUnitVariantComment.Severity;
 import com.google.common.collect.ImmutableMap;
 import com.ibm.icu.text.MessageFormat;
 import org.junit.Test;
@@ -88,7 +89,7 @@ public class MessageFormatIntegrityCheckerTest {
       fail("Exception must be thrown");
     } catch (MessageFormatIntegrityCheckerException e) {
       assertEquals(
-          "Number of top level placeholders in source (4) and target (3) is different",
+          "Target placeholder counts do not match source. Found: {0=1, 1=1, 2=1}, expected: {0=1, 1=2, 2=1}",
           e.getMessage());
     }
   }
@@ -119,6 +120,7 @@ public class MessageFormatIntegrityCheckerTest {
             MessageFormatIntegrityCheckerException.class,
             () -> checker.check("{1} {1} {2}", "{1} {2} {2}"));
 
+    assertEquals(Severity.ERROR, error.getSeverity());
     assertEquals(
         "Target placeholder counts do not match source. Found: {1=1, 2=2}, expected: {1=2, 2=1}",
         error.getMessage());
@@ -131,6 +133,30 @@ public class MessageFormatIntegrityCheckerTest {
     assertThrows(
         MessageFormatIntegrityCheckerException.class,
         () -> checker.check("{sender} {recipient} {sender}", "{sender} {recipient} {recipient}"));
+  }
+
+  @Test
+  public void testRepetitionChangesInOneDirectionAreWarnings() {
+    assertSeverity(Severity.WARNING, "{name}", "{name} {name}");
+    assertSeverity(Severity.WARNING, "{name} {name}", "{name}");
+    assertSeverity(Severity.WARNING, "{a} {b}", "{a} {a} {b} {b}");
+    assertSeverity(Severity.WARNING, "{a} {a} {b} {b}", "{a} {b}");
+  }
+
+  @Test
+  public void testMissingNewAndRedistributedArgumentsAreErrors() {
+    assertSeverity(Severity.ERROR, "{a} {b}", "{a}");
+    assertSeverity(Severity.ERROR, "{a}", "{a} {b}");
+    assertSeverity(Severity.ERROR, "{a} {a} {b}", "{a} {b} {b} {b}");
+    assertSeverity(Severity.ERROR, "{a} {a} {b}", "{a} {a} {a}");
+  }
+
+  private void assertSeverity(Severity expected, String source, String target) {
+    MessageFormatIntegrityChecker checker = new MessageFormatIntegrityChecker();
+    var failure =
+        assertThrows(
+            MessageFormatIntegrityCheckerException.class, () -> checker.check(source, target));
+    assertEquals(expected, failure.getSeverity());
   }
 
   @Test
