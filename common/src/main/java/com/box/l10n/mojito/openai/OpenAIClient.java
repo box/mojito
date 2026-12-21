@@ -1322,9 +1322,8 @@ public class OpenAIClient implements java.io.Closeable {
 
   public static class TemperatureHelper {
     public static float getTemperatureForReasoningModels(String model) {
-      return model.startsWith("o") || model.startsWith("gpt-5") || model.equals("gpt-6-luna")
-          ? 1
-          : 0;
+      boolean isLuna = model.equals("gpt-6-luna") || model.startsWith("gpt-6-luna-");
+      return model.startsWith("o") || model.startsWith("gpt-5") || isLuna ? 1 : 0;
     }
   }
 }
