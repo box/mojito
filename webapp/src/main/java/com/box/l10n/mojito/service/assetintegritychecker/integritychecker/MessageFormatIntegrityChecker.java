@@ -56,35 +56,47 @@ public class MessageFormatIntegrityChecker extends AbstractTextUnitIntegrityChec
     int numberSourceFormats = sourceMessageFormat.getFormats().length;
     int numberTargetFormats = targetMessageFormat.getFormats().length;
 
-    if (numberSourceFormats != numberTargetFormats) {
-      throw new MessageFormatIntegrityCheckerException(
-          "Number of top level placeholders in source ("
-              + numberSourceFormats
-              + ") and target ("
-              + numberTargetFormats
-              + ") is different");
-    }
-
     Set<String> sourceArgumentNames = sourceMessageFormat.getArgumentNames();
     Set<String> targetArgumentNames = targetMessageFormat.getArgumentNames();
 
     if (!sourceArgumentNames.equals(targetArgumentNames)) {
-      throw new MessageFormatIntegrityCheckerException(
+      String message =
           "Target placeholders do not match source. Found: "
               + targetArgumentNames
               + ", expected: "
-              + sourceArgumentNames);
+              + sourceArgumentNames;
+      if (numberSourceFormats != numberTargetFormats) {
+        message =
+            "Number of top level placeholders in source ("
+                + numberSourceFormats
+                + ") and target ("
+                + numberTargetFormats
+                + ") is different. "
+                + message;
+      }
+      throw new MessageFormatIntegrityCheckerException(message);
     }
 
-    if (numberSourceFormats > sourceArgumentNames.size()) {
+    if (numberSourceFormats > sourceArgumentNames.size()
+        || numberTargetFormats > targetArgumentNames.size()) {
       Map<String, Integer> sourceCounts = topLevelArgumentCounts(sourceContent);
       Map<String, Integer> targetCounts = topLevelArgumentCounts(targetContent);
-      if (!sourceCounts.equals(targetCounts)) {
-        throw new MessageFormatIntegrityCheckerException(
+      boolean increased = false;
+      boolean decreased = false;
+      for (String name : sourceArgumentNames) {
+        increased |= targetCounts.get(name) > sourceCounts.get(name);
+        decreased |= targetCounts.get(name) < sourceCounts.get(name);
+      }
+      if (increased || decreased) {
+        String message =
             "Target placeholder counts do not match source. Found: "
                 + targetCounts
                 + ", expected: "
-                + sourceCounts);
+                + sourceCounts;
+        if (increased && decreased) {
+          throw new MessageFormatIntegrityCheckerException(message);
+        }
+        throw MessageFormatIntegrityCheckerException.repetitionWarning(message);
       }
     }
   }

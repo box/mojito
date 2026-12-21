@@ -402,13 +402,8 @@ public abstract class AbstractImportTranslationsStep extends AbstractMd5Computat
 
     boolean includedInLocalizedFile = true;
 
-    if (tmTextUnitVariantCommentAnnotations.hasCommentWithWarningSeverity()) {
-      logger.debug("translation has comments with warning, document review is not needed though");
-    }
-
-    if (tmTextUnitVariantCommentAnnotations.hasCommentWithErrorSeverity()) {
-      logger.debug(
-          "translation has comments with error, document review is needed and translation is excluded from localized file");
+    if (tmTextUnitVariantCommentAnnotations.requiresRejection()) {
+      logger.debug("Translation requires review and is excluded from the localized file");
       includedInLocalizedFile = false;
       status = TMTextUnitVariant.Status.TRANSLATION_NEEDED;
       documentReviewNeeded = true;
