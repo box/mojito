@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 public class AiReviewConfigurationProperties {
   String openaiClientToken;
   String schedulerName = QuartzSchedulerManager.DEFAULT_SCHEDULER_NAME;
-  String modelName = "gpt-4o-2024-08-06";
+  String modelName = "gpt-6-luna";
   String proxyHost;
   Integer proxyPort;
   String proxyUser;

@@ -22,6 +22,8 @@ import com.box.l10n.mojito.quartz.QuartzJobInfo;
 import com.box.l10n.mojito.quartz.QuartzPollableTaskScheduler;
 import com.box.l10n.mojito.rest.textunit.AiReviewType;
 import com.box.l10n.mojito.rest.textunit.AiReviewType.AiReviewTextUnitVariantOutput;
+import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.MessageFormatIntegrityChecker;
+import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.MessageFormatIntegrityCheckerException;
 import com.box.l10n.mojito.service.oaireview.AiReviewBatchesImportJob.AiReviewBatchesImportInput;
 import com.box.l10n.mojito.service.oaireview.AiReviewBatchesImportJob.AiReviewBatchesImportOutput;
 import com.box.l10n.mojito.service.pollableTask.InjectCurrentTask;
@@ -35,6 +37,7 @@ import com.box.l10n.mojito.service.repository.RepositoryNameNotFoundException;
 import com.box.l10n.mojito.service.repository.RepositoryRepository;
 import com.box.l10n.mojito.service.repository.RepositoryService;
 import com.box.l10n.mojito.service.tm.AiReviewProtoRepository;
+import com.box.l10n.mojito.service.tm.TMTextUnitIntegrityCheckService;
 import com.box.l10n.mojito.service.tm.TMTextUnitVariantRepository;
 import com.box.l10n.mojito.service.tm.search.StatusFilter;
 import com.box.l10n.mojito.service.tm.search.TextUnitDTO;
@@ -52,6 +55,7 @@ import java.time.Duration;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -83,6 +87,7 @@ public class AiReviewService {
   static Logger logger = LoggerFactory.getLogger(AiReviewService.class);
 
   private final PollableTaskService pollableTaskService;
+  private final TMTextUnitIntegrityCheckService integrityCheckService;
 
   TextUnitSearcher textUnitSearcher;
 
@@ -127,7 +132,9 @@ public class AiReviewService {
       @Qualifier("retryBackoffSpecReview") RetryBackoffSpec retryBackoffSpec,
       QuartzPollableTaskScheduler quartzPollableTaskScheduler,
       PollableTaskBlobStorage pollableTaskBlobStorage,
-      PollableTaskService pollableTaskService) {
+      PollableTaskService pollableTaskService,
+      TMTextUnitIntegrityCheckService integrityCheckService) {
+    this.integrityCheckService = Objects.requireNonNull(integrityCheckService);
     this.textUnitSearcher = Objects.requireNonNull(textUnitSearcher);
     this.repositoryRepository = Objects.requireNonNull(repositoryRepository);
     this.textUnitVariantRepository = Objects.requireNonNull(textUnitVariantRepository);
@@ -157,11 +164,52 @@ public class AiReviewService {
 
   public record AiReviewTextUnitVariantInput(
       String locale, String source, String sourceDescription, ExistingTarget existingTarget) {
-    public record ExistingTarget(String content, boolean hasBrokenPlaceholders) {}
+    public record ExistingTarget(
+        String content,
+        boolean hasBrokenPlaceholders,
+        boolean placeholdersReordered,
+        String placeholderError) {}
+
+    String reviewPrompt(String basePrompt) {
+      return existingTarget.placeholdersReordered()
+          ? basePrompt + AiReviewType.REORDERED_PLACEHOLDERS
+          : basePrompt;
+    }
+
+    static AiReviewTextUnitVariantInput from(
+        TextUnitDTO unit, List<MessageFormatIntegrityChecker> checkers) {
+      boolean reordered = false;
+      String error = null;
+      if (unit.getTarget() != null) {
+        try {
+          for (MessageFormatIntegrityChecker checker : checkers) {
+            reordered |= checker.checkAndDetectReordering(unit.getSource(), unit.getTarget());
+          }
+        } catch (MessageFormatIntegrityCheckerException e) {
+          error = e.getMessage();
+        }
+      }
+      boolean broken = checkers.isEmpty() ? !unit.isIncludedInLocalizedFile() : error != null;
+      return new AiReviewTextUnitVariantInput(
+          unit.getTargetLocale(),
+          unit.getSource(),
+          unit.getComment(),
+          new ExistingTarget(unit.getTarget(), broken, !broken && reordered, error));
+    }
   }
 
-  public AiReviewTextUnitVariantOutput getAiReviewSingleTextUnit(
-      AiReviewTextUnitVariantInput input) {
+  private Map<Long, List<MessageFormatIntegrityChecker>> checkersByAsset(List<TextUnitDTO> units) {
+    Map<Long, List<MessageFormatIntegrityChecker>> checkers = new HashMap<>();
+    for (TextUnitDTO unit : units) {
+      checkers.computeIfAbsent(unit.getAssetId(), integrityCheckService::getMessageFormatCheckers);
+    }
+    return checkers;
+  }
+
+  public AiReviewTextUnitVariantOutput getAiReviewSingleTextUnit(TextUnitDTO unit) {
+    AiReviewTextUnitVariantInput input =
+        AiReviewTextUnitVariantInput.from(
+            unit, integrityCheckService.getMessageFormatCheckers(unit.getAssetId()));
 
     ObjectMapper objectMapper = ObjectMapper.withIndentedOutput();
     String inputAsJsonString = objectMapper.writeValueAsStringUnchecked(input);
@@ -176,7 +224,9 @@ public class AiReviewService {
             .maxCompletionTokens(MAX_COMPLETION_TOKENS)
             .messages(
                 List.of(
-                    systemMessageBuilder().content(AiReviewType.PROMPT_ALL).build(),
+                    systemMessageBuilder()
+                        .content(input.reviewPrompt(AiReviewType.PROMPT_ALL))
+                        .build(),
                     userMessageBuilder().content(inputAsJsonString).build()))
             .responseFormat(
                 new OpenAIClient.ChatCompletionsRequest.JsonFormat(
@@ -301,6 +351,7 @@ public class AiReviewService {
         repositoryLocale.getLocale().getBcp47Tag(),
         textUnitDTOS.size());
 
+    var checkers = checkersByAsset(textUnitDTOS);
     return Flux.fromIterable(textUnitDTOS)
         .buffer(500)
         .concatMap(
@@ -308,7 +359,11 @@ public class AiReviewService {
                 Flux.fromIterable(batch)
                     .flatMap(
                         textUnitDTO ->
-                            getChatCompletionForTextUnitDTO(textUnitDTO, model, openAIClientPool)
+                            getChatCompletionForTextUnitDTO(
+                                    textUnitDTO,
+                                    model,
+                                    openAIClientPool,
+                                    checkers.get(textUnitDTO.getAssetId()))
                                 .retryWhen(
                                     Retry.backoff(5, Duration.ofSeconds(1))
                                         .filter(this::isRetryableException)
@@ -440,15 +495,13 @@ public class AiReviewService {
   }
 
   private Mono<MyRecord> getChatCompletionForTextUnitDTO(
-      TextUnitDTO textUnitDTO, String model, OpenAIClientPool openAIClientPool) {
+      TextUnitDTO textUnitDTO,
+      String model,
+      OpenAIClientPool openAIClientPool,
+      List<MessageFormatIntegrityChecker> checkers) {
 
     AiReviewTextUnitVariantInput aiReviewTextUnitVariantInput =
-        new AiReviewTextUnitVariantInput(
-            textUnitDTO.getTargetLocale(),
-            textUnitDTO.getSource(),
-            textUnitDTO.getComment(),
-            new AiReviewTextUnitVariantInput.ExistingTarget(
-                textUnitDTO.getTarget(), !textUnitDTO.isIncludedInLocalizedFile()));
+        AiReviewTextUnitVariantInput.from(textUnitDTO, checkers);
 
     String inputAsJsonString =
         objectMapper.writeValueAsStringUnchecked(aiReviewTextUnitVariantInput);
@@ -461,7 +514,9 @@ public class AiReviewService {
             .maxCompletionTokens(MAX_COMPLETION_TOKENS)
             .messages(
                 List.of(
-                    systemMessageBuilder().content(AiReviewType.PROMPT_ALL).build(),
+                    systemMessageBuilder()
+                        .content(aiReviewTextUnitVariantInput.reviewPrompt(AiReviewType.PROMPT_ALL))
+                        .build(),
                     userMessageBuilder().content(inputAsJsonString).build()))
             .responseFormat(
                 new ChatCompletionsRequest.JsonFormat(
@@ -726,19 +781,20 @@ public class AiReviewService {
       Class<?> outputJsonSchemaClass,
       String prompt,
       boolean forTextUnitVariantReview) {
+    String reviewModel = getModel(model);
+    Map<Long, List<MessageFormatIntegrityChecker>> checkers =
+        forTextUnitVariantReview ? checkersByAsset(textUnitDTOS) : Map.of();
     return textUnitDTOS.stream()
         .map(
             textUnitDTO -> {
               String inputAsJsonString;
+              String reviewPrompt = prompt;
 
               if (forTextUnitVariantReview) {
                 AiReviewTextUnitVariantInput aiReviewTextUnitVariantInput =
-                    new AiReviewTextUnitVariantInput(
-                        textUnitDTO.getTargetLocale(),
-                        textUnitDTO.getSource(),
-                        textUnitDTO.getComment(),
-                        new AiReviewTextUnitVariantInput.ExistingTarget(
-                            textUnitDTO.getTarget(), !textUnitDTO.isIncludedInLocalizedFile()));
+                    AiReviewTextUnitVariantInput.from(
+                        textUnitDTO, checkers.get(textUnitDTO.getAssetId()));
+                reviewPrompt = aiReviewTextUnitVariantInput.reviewPrompt(prompt);
                 inputAsJsonString =
                     objectMapper.writeValueAsStringUnchecked(aiReviewTextUnitVariantInput);
               } else {
@@ -754,12 +810,12 @@ public class AiReviewService {
 
               ChatCompletionsRequest chatCompletionsRequest =
                   chatCompletionsRequest()
-                      .model(getModel(model))
+                      .model(reviewModel)
                       .maxCompletionTokens(MAX_COMPLETION_TOKENS)
-                      .temperature(getTemperatureForReasoningModels(model))
+                      .temperature(getTemperatureForReasoningModels(reviewModel))
                       .messages(
                           List.of(
-                              systemMessageBuilder().content(prompt).build(),
+                              systemMessageBuilder().content(reviewPrompt).build(),
                               userMessageBuilder().content(inputAsJsonString).build()))
                       .responseFormat(
                           new ChatCompletionsRequest.JsonFormat(
