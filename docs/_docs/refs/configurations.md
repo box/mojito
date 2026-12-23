@@ -111,6 +111,22 @@ The default server configuration of {{ site.mojito_green }} to run on port 8080.
 	server.port=8080
 
 
+### Workbench plural warnings
+
+Set the following property to show a warning after saving a translation when an ICU cardinal
+plural omits a category used by the target locale. This setting is disabled by default and
+applies to assets with the `MESSAGE_FORMAT` checker. The `MESSAGE_FORMAT_DOUBLE_BRACES`
+checker validates normalized text and does not produce these warnings.
+
+    l10n.workbench.warn-on-missing-plural-forms=true
+
+The warning lists the argument and the categories that fall back to `other`. Identical wording
+in different categories is allowed. Plurals with exact number selectors or offsets are skipped.
+A missing `other` still fails validation.
+
+Changing the review status preserves the warning while the translation stays the same.
+Warnings are temporary and disappear when you reload the Workbench.
+
 ### Project Request Configuration
 
 The project request configuration is for the offline translation requests.  These settings define where {{ site.mojito_green }} stores xliff files.

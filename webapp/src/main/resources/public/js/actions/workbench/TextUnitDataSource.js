@@ -24,8 +24,11 @@ const TextUnitDataSource = {
                     if (checkResult && !checkResult.checkResult) {
                         throw new TextUnitError(Error.IDS.TEXTUNIT_CHECK_FAILED, textUnit);
                     }
-                }).then(() => {
                     return TextUnitClient.saveTextUnit(textUnit)
+                        .then(savedTextUnit => {
+                            savedTextUnit.pluralWarnings = checkResult && checkResult.pluralWarnings;
+                            return savedTextUnit;
+                        })
                         .catch(error => {
                             throw new TextUnitError(Error.IDS.TEXTUNIT_SAVE_FAILED, textUnit);
                         });

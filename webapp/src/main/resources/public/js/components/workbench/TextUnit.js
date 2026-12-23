@@ -1100,6 +1100,14 @@ let TextUnit = createReactClass({
                         <div className="right mrs">
                             <div style={{gridArea: "target"}}>
                                 {this.getTargetStringUI()}
+                                {!this.state.isEditMode && !this.hasTargetChanged() && this.props.textUnit.pluralWarnings &&
+                                    this.props.textUnit.pluralWarnings.map(({argument, missingCategories}, index) => (
+                                        <div className="text-warning pls" role="status" key={index}>
+                                            <Glyphicon glyph="warning-sign"/>{" "}
+                                            <FormattedMessage id="textUnit.target.missingPluralForms"
+                                                values={{argument, categories: missingCategories.join(", ")}}/>
+                                        </div>
+                                    ))}
                             </div>
                             <span style={{gridArea: "review"}}>
                                 {this.renderReviewGlyph()}
