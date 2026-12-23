@@ -108,7 +108,7 @@ public class MessageFormatDoubleBracesIntegrityCheckerTest {
       fail("Exception must be thrown");
     } catch (MessageFormatIntegrityCheckerException e) {
       assertEquals(
-          "Number of top level placeholders in source (4) and target (3) is different",
+          "Target placeholder counts do not match source. Found: {0=1, 1=1, 2=1}, expected: {0=1, 1=2, 2=1}",
           e.getMessage());
     }
   }

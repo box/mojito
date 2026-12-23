@@ -86,6 +86,22 @@ public class TMTextUnitVariantCommentAnnotations extends GenericAnnotations {
     return result;
   }
 
+  public void addIntegrityCheckFailure(IntegrityCheckException failure) {
+    TMTextUnitVariantCommentAnnotation annotation = new TMTextUnitVariantCommentAnnotation();
+    annotation.setCommentType(TMTextUnitVariantComment.Type.INTEGRITY_CHECK);
+    annotation.setSeverity(failure.getSeverity());
+    annotation.setMessage(failure.getMessage());
+    addAnnotation(annotation);
+  }
+
+  public boolean requiresRejection() {
+    return getAnnotations().stream()
+        .anyMatch(
+            annotation ->
+                TMTextUnitVariantComment.requiresRejection(
+                    annotation.getCommentType(), annotation.getSeverity()));
+  }
+
   /**
    * Adds a {@link TMTextUnitVariantCommentAnnotation} on the {@link TextContainer}.
    *

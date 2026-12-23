@@ -5,11 +5,9 @@ import com.box.l10n.mojito.entity.RepositoryLocale;
 import com.box.l10n.mojito.entity.TMTextUnit;
 import com.box.l10n.mojito.entity.TMTextUnitCurrentVariant;
 import com.box.l10n.mojito.entity.TMTextUnitVariant;
-import com.box.l10n.mojito.entity.TMTextUnitVariantComment;
 import com.box.l10n.mojito.service.NormalizationUtils;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.IntegrityCheckException;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.IntegrityCheckerFactory;
-import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.TMTextUnitVariantCommentAnnotation;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.TMTextUnitVariantCommentAnnotations;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.TextUnitIntegrityChecker;
 import com.box.l10n.mojito.service.tm.TranslatorWithInheritance;
@@ -157,19 +155,8 @@ public class ImportTranslationsFromLocalizedAssetStep extends AbstractImportTran
     for (TextUnitIntegrityChecker textUnitIntegrityChecker : textUnitIntegrityCheckers) {
       try {
         textUnitIntegrityChecker.check(tmTextUnit.getContent(), target.toString());
-      } catch (IntegrityCheckException integrityCheckException) {
-        TMTextUnitVariantCommentAnnotation tmTextUnitVariantCommentAnnotation =
-            new TMTextUnitVariantCommentAnnotation();
-        tmTextUnitVariantCommentAnnotation.setCommentType(
-            TMTextUnitVariantComment.Type.INTEGRITY_CHECK);
-
-        tmTextUnitVariantCommentAnnotation.setMessage(integrityCheckException.getMessage());
-
-        tmTextUnitVariantCommentAnnotation.setSeverity(
-            TMTextUnitVariantComment.Severity.ERROR); // TODO(ja) dial it down for plural strings?
-
-        new TMTextUnitVariantCommentAnnotations(target)
-            .addAnnotation(tmTextUnitVariantCommentAnnotation);
+      } catch (IntegrityCheckException e) {
+        new TMTextUnitVariantCommentAnnotations(target).addIntegrityCheckFailure(e);
       }
     }
 
