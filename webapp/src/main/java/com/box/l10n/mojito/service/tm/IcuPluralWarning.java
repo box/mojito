@@ -6,7 +6,6 @@ import com.ibm.icu.text.MessagePatternUtil.ArgNode;
 import com.ibm.icu.text.MessagePatternUtil.MessageNode;
 import com.ibm.icu.text.MessagePatternUtil.VariantNode;
 import com.ibm.icu.text.PluralRules;
-import com.ibm.icu.util.IllformedLocaleException;
 import com.ibm.icu.util.ULocale;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,13 +19,8 @@ public record IcuPluralWarning(String argument, List<String> missingCategories) 
       return List.of();
     }
 
-    ULocale locale;
-    try {
-      locale = new ULocale.Builder().setLanguageTag(targetLocale).build();
-    } catch (IllformedLocaleException e) {
-      return List.of();
-    }
-
+    // Keep the valid prefix of Mojito locale tags such as en-GB-alt-short.
+    ULocale locale = ULocale.forLanguageTag(targetLocale);
     Set<String> categories = PluralRules.forLocale(locale).getKeywords();
     List<IcuPluralWarning> warnings = new ArrayList<>();
     collect(MessagePatternUtil.buildMessageNode(content), categories, warnings);
