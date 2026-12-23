@@ -58,9 +58,24 @@ public class IcuPluralWarningTest {
   }
 
   @Test
-  public void skipsBlankOrMalformedLocaleTags() {
-    for (String locale : List.of("", "tr-!")) {
-      assertTrue(IcuPluralWarning.find("{count, plural, other {# dosya}}", locale).isEmpty());
-    }
+  public void usesEnglishPluralRulesForMojitoShortLocaleTag() {
+    assertEquals(
+        List.of(new IcuPluralWarning("count", List.of("one"))),
+        IcuPluralWarning.find("{count, plural, other {# files}}", "en-GB-alt-short"));
+  }
+
+  @Test
+  public void usesValidLanguagePrefixWhenTheSuffixIsMalformed() {
+    assertEquals(
+        List.of(new IcuPluralWarning("count", List.of("one"))),
+        IcuPluralWarning.find("{count, plural, other {# dosya}}", "tr-!"));
+  }
+
+  @Test
+  public void skipsMissingOrBlankLocaleTags() {
+    String content = "{count, plural, other {# files}}";
+    assertTrue(IcuPluralWarning.find(content, null).isEmpty());
+    assertTrue(IcuPluralWarning.find(content, "").isEmpty());
+    assertTrue(IcuPluralWarning.find(content, "  ").isEmpty());
   }
 }
