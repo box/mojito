@@ -219,6 +219,12 @@ class SearchResultsStore {
         for (let index = 0; index < this.searchResults.length; index++) {
             let textUnitInStore = this.searchResults[index];
             if (textUnitInStore.getTextUnitKey() === textUnit.getTextUnitKey()) {
+                // Unchecked saves omit warnings. A fresh check returns an array, even when empty.
+                if (textUnit.pluralWarnings === undefined &&
+                    textUnitInStore.getTarget() === textUnit.getTarget() &&
+                    textUnitInStore.getTargetLocale() === textUnit.getTargetLocale()) {
+                    textUnit.pluralWarnings = textUnitInStore.pluralWarnings;
+                }
                 this.searchResults[index] = textUnit;
                 break;
             }

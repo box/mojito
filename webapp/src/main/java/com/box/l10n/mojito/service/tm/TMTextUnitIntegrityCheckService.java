@@ -80,6 +80,7 @@ public class TMTextUnitIntegrityCheckService {
       }
     }
 
+    // Double-brace checkers normalize the text internally. The warning parser sees the raw target.
     if (warnOnMissingPluralForms
         && textUnitCheckers.stream()
             .anyMatch(checker -> checker.getClass() == MessageFormatIntegrityChecker.class)) {
