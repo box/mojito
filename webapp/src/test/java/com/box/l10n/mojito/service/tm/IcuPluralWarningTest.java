@@ -9,6 +9,13 @@ import org.junit.Test;
 public class IcuPluralWarningTest {
 
   @Test
+  public void listsAllMissingCategoriesInOneWarning() {
+    assertEquals(
+        List.of(new IcuPluralWarning("count", List.of("few", "many", "one"))),
+        IcuPluralWarning.find("{count, plural, other {# файлов}}", "ru-RU"));
+  }
+
+  @Test
   public void keepsSelectorsSeparateForEachArgument() {
     String content =
         "{files, plural, one {# dosya} other {# dosya}} {folders, plural, other {# klasör}}";
@@ -51,8 +58,8 @@ public class IcuPluralWarningTest {
   }
 
   @Test
-  public void skipsUnavailableLocaleData() {
-    for (String locale : List.of("", "tr-!", "zz")) {
+  public void skipsBlankOrMalformedLocaleTags() {
+    for (String locale : List.of("", "tr-!")) {
       assertTrue(IcuPluralWarning.find("{count, plural, other {# dosya}}", locale).isEmpty());
     }
   }

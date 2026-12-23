@@ -7,6 +7,7 @@ import com.box.l10n.mojito.entity.Asset;
 import com.box.l10n.mojito.entity.TMTextUnit;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.IntegrityCheckException;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.IntegrityCheckerFactory;
+import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.MessageFormatDoubleBracesIntegrityChecker;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.MessageFormatIntegrityChecker;
 import com.box.l10n.mojito.service.assetintegritychecker.integritychecker.TextUnitIntegrityChecker;
 import com.google.common.collect.Sets;
@@ -90,13 +91,14 @@ public class TMTextUnitIntegrityCheckServiceTest {
 
   private static final String TARGET = "{name} {count, plural, other {# dosya}} yükledi.";
 
-  private void configureCheckers(TextUnitIntegrityChecker... checkers) {
+  private TMTextUnit configureCheckers(TextUnitIntegrityChecker... checkers) {
     Asset asset = new Asset();
     TMTextUnit unit = new TMTextUnit();
     unit.setAsset(asset);
     unit.setContent("{name} uploaded {count, plural, one {# file} other {# files}}.");
     Mockito.when(tmTextUnitRepository.findById(1L)).thenReturn(Optional.of(unit));
     Mockito.when(integrityCheckerFactory.getTextUnitCheckers(asset)).thenReturn(Set.of(checkers));
+    return unit;
   }
 
   @Test
@@ -113,6 +115,18 @@ public class TMTextUnitIntegrityCheckServiceTest {
         integrityCheckService
             .checkTMTextUnitIntegrity(
                 1L, "{name} {count, plural, one {# dosya} other {# dosya}} yükledi.", "tr-TR")
+            .isEmpty());
+  }
+
+  @Test
+  public void skipsPluralWarningsForDoubleBraces() {
+    TMTextUnit unit = configureCheckers(new MessageFormatDoubleBracesIntegrityChecker());
+    unit.setContent("{{count, plural, one{{# file}} other{{# files}}}}");
+    integrityCheckService.warnOnMissingPluralForms = true;
+
+    assertTrue(
+        integrityCheckService
+            .checkTMTextUnitIntegrity(1L, "{{count, plural, other{{# dosya}}}}", "tr-TR")
             .isEmpty());
   }
 
