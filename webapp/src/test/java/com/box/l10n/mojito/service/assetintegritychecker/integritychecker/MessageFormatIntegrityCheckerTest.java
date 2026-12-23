@@ -128,15 +128,13 @@ public class MessageFormatIntegrityCheckerTest {
 
   @Test
   public void testRepeatedNamedPlaceholderChanged() {
-    MessageFormatIntegrityChecker checker = new MessageFormatIntegrityChecker();
-
-    assertThrows(
-        MessageFormatIntegrityCheckerException.class,
-        () -> checker.check("{sender} {recipient} {sender}", "{sender} {recipient} {recipient}"));
+    assertSeverity(
+        Severity.ERROR, "{sender} {recipient} {sender}", "{sender} {recipient} {recipient}");
   }
 
   @Test
   public void testRepetitionChangesInOneDirectionAreWarnings() {
+    assertSeverity(Severity.WARNING, "{1,date} {1,time}", "{1,date}");
     assertSeverity(Severity.WARNING, "{name}", "{name} {name}");
     assertSeverity(Severity.WARNING, "{name} {name}", "{name}");
     assertSeverity(Severity.WARNING, "{a} {b}", "{a} {a} {b} {b}");

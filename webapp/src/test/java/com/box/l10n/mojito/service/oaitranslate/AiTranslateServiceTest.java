@@ -3,14 +3,20 @@ package com.box.l10n.mojito.service.oaitranslate;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.box.l10n.mojito.entity.TMTextUnitVariant;
+import com.box.l10n.mojito.entity.TMTextUnitVariantComment;
+import com.box.l10n.mojito.entity.TMTextUnitVariantComment.Severity;
+import com.box.l10n.mojito.entity.TMTextUnitVariantComment.Type;
 import com.box.l10n.mojito.openai.OpenAIClient;
 import com.box.l10n.mojito.service.assetExtraction.ServiceTestBase;
 import com.box.l10n.mojito.service.repository.RepositoryNameAlreadyUsedException;
 import com.box.l10n.mojito.service.repository.RepositoryService;
 import com.box.l10n.mojito.service.tm.TMTestData;
 import com.box.l10n.mojito.service.tm.search.StatusFilter;
+import com.box.l10n.mojito.service.tm.search.TextUnitDTO;
 import com.box.l10n.mojito.test.TestIdWatcher;
 import java.time.Duration;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import org.junit.Assume;
 import org.junit.Rule;
@@ -30,6 +36,37 @@ public class AiTranslateServiceTest extends ServiceTestBase {
   @Autowired AiTranslateConfigurationProperties aiTranslateConfigurationProperties;
 
   @Autowired RepositoryService repositoryService;
+
+  @Test
+  public void existingTargetIncludesOnlyCommentsThatRequireRejection() {
+    TextUnitDTO unit = new TextUnitDTO();
+    unit.setTarget("{team} oluşturuldu. Artık 5 üyesi var.");
+    unit.setIncludedInLocalizedFile(false);
+    var comments =
+        Set.of(
+            comment(Type.INTEGRITY_CHECK, Severity.WARNING, "Repeated placeholder removed"),
+            comment(Type.QUALITY_CHECK, Severity.ERROR, "Quality error"),
+            comment(Type.QUALITY_CHECK, Severity.WARNING, "Quality warning"),
+            comment(Type.INTEGRITY_CHECK, Severity.INFO, "Info"));
+    var input =
+        aiTranslateService.getCompletionInput(
+            new AiTranslateService.TextUnitDTOWithVariantComments(unit, comments),
+            aiTranslateService
+            .new RelatedStringsProvider(AiTranslateService.RelatedStringsProvider.Type.NONE),
+            Set.of());
+
+    assertEquals(
+        List.of("Quality error", "Repeated placeholder removed"),
+        input.existingTarget().integrityCheckErrors().stream().sorted().toList());
+  }
+
+  private TMTextUnitVariantComment comment(Type type, Severity severity, String content) {
+    var comment = new TMTextUnitVariantComment();
+    comment.setType(type);
+    comment.setSeverity(severity);
+    comment.setContent(content);
+    return comment;
+  }
 
   @Test
   public void connectionTest() throws ExecutionException, InterruptedException {

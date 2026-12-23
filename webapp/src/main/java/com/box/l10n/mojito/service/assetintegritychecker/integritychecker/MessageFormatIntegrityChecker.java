@@ -96,6 +96,7 @@ public class MessageFormatIntegrityChecker extends AbstractTextUnitIntegrityChec
         if (increased && decreased) {
           throw new MessageFormatIntegrityCheckerException(message);
         }
+        // We count by name, so dropping {1,time} while keeping {1,date} is a warning too.
         throw MessageFormatIntegrityCheckerException.repetitionWarning(message);
       }
     }

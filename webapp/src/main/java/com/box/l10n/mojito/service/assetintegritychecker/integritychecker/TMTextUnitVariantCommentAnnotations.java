@@ -98,9 +98,8 @@ public class TMTextUnitVariantCommentAnnotations extends GenericAnnotations {
     return getAnnotations().stream()
         .anyMatch(
             annotation ->
-                annotation.getSeverity() == TMTextUnitVariantComment.Severity.ERROR
-                    || (annotation.getCommentType() == TMTextUnitVariantComment.Type.INTEGRITY_CHECK
-                        && annotation.getSeverity() == TMTextUnitVariantComment.Severity.WARNING));
+                TMTextUnitVariantComment.requiresRejection(
+                    annotation.getCommentType(), annotation.getSeverity()));
   }
 
   /**
