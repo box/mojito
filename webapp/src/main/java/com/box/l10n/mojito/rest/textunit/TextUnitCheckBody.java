@@ -4,6 +4,7 @@ public class TextUnitCheckBody {
 
   Long tmTextUnitId;
   String content;
+  String targetLocale;
 
   public Long getTmTextUnitId() {
     return tmTextUnitId;
@@ -19,5 +20,13 @@ public class TextUnitCheckBody {
 
   public void setContent(String content) {
     this.content = content;
+  }
+
+  public String getTargetLocale() {
+    return targetLocale;
+  }
+
+  public void setTargetLocale(String targetLocale) {
+    this.targetLocale = targetLocale;
   }
 }
