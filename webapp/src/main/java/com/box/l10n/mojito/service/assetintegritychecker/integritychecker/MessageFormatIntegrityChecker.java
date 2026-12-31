@@ -1,9 +1,13 @@
 package com.box.l10n.mojito.service.assetintegritychecker.integritychecker;
 
+import com.google.common.collect.HashMultiset;
+import com.google.common.collect.ImmutableList;
 import com.ibm.icu.text.MessageFormat;
 import com.ibm.icu.text.MessagePattern;
 import com.ibm.icu.text.MessagePattern.Part;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -54,25 +58,63 @@ public class MessageFormatIntegrityChecker extends AbstractTextUnitIntegrityChec
     int numberSourceFormats = sourceMessageFormat.getFormats().length;
     int numberTargetFormats = targetMessageFormat.getFormats().length;
 
-    if (numberSourceFormats != numberTargetFormats) {
-      throw new MessageFormatIntegrityCheckerException(
-          "Number of top level placeholders in source ("
-              + numberSourceFormats
-              + ") and target ("
-              + numberTargetFormats
-              + ") is different");
-    }
-
     Set<String> sourceArgumentNames = sourceMessageFormat.getArgumentNames();
     Set<String> targetArgumentNames = targetMessageFormat.getArgumentNames();
 
     if (!sourceArgumentNames.equals(targetArgumentNames)) {
-      throw new MessageFormatIntegrityCheckerException(
+      String message =
           "Target placeholders do not match source. Found: "
               + targetArgumentNames
               + ", expected: "
-              + sourceArgumentNames);
+              + sourceArgumentNames;
+      if (numberSourceFormats != numberTargetFormats) {
+        message =
+            "Number of top level placeholders in source ("
+                + numberSourceFormats
+                + ") and target ("
+                + numberTargetFormats
+                + ") is different. "
+                + message;
+      }
+      throw new MessageFormatIntegrityCheckerException(message);
     }
+
+    if (numberSourceFormats > sourceArgumentNames.size()
+        || numberTargetFormats > targetArgumentNames.size()) {
+      Map<String, Integer> sourceCounts = topLevelArgumentCounts(sourceContent);
+      Map<String, Integer> targetCounts = topLevelArgumentCounts(targetContent);
+      boolean increased = false;
+      boolean decreased = false;
+      for (String name : sourceArgumentNames) {
+        increased |= targetCounts.get(name) > sourceCounts.get(name);
+        decreased |= targetCounts.get(name) < sourceCounts.get(name);
+      }
+      if (increased || decreased) {
+        String message =
+            "Target placeholder counts do not match source. Found: "
+                + targetCounts
+                + ", expected: "
+                + sourceCounts;
+        if (increased && decreased) {
+          throw new MessageFormatIntegrityCheckerException(message);
+        }
+        // We count by name, so dropping {1,time} while keeping {1,date} is a warning too.
+        throw MessageFormatIntegrityCheckerException.repetitionWarning(message);
+      }
+    }
+  }
+
+  private Map<String, Integer> topLevelArgumentCounts(String content) {
+    MessagePattern pattern = new MessagePattern(content);
+    Map<String, Integer> counts = new TreeMap<>();
+    for (int i = 0; i < pattern.countParts(); i++) {
+      if (pattern.getPartType(i) == Part.Type.ARG_START) {
+        String name = pattern.getSubstring(pattern.getPart(i + 1));
+        counts.merge(name, 1, Integer::sum);
+        i = pattern.getLimitPartIndex(i);
+      }
+    }
+    return counts;
   }
 
   /**
@@ -141,5 +183,36 @@ public class MessageFormatIntegrityChecker extends AbstractTextUnitIntegrityChec
 
     localizableString.setLocalizableString(localizable.toString());
     return localizableString;
+  }
+
+  public boolean checkAndDetectReordering(String source, String target) {
+    check(source, target);
+    var sourceNames = topLevelArgumentNames(source);
+    var targetNames = topLevelArgumentNames(target);
+    if (sourceNames.equals(targetNames)) {
+      return false;
+    }
+    var sourceCounts = HashMultiset.create(sourceNames);
+    var targetCounts = HashMultiset.create(targetNames);
+    if (!sourceCounts.equals(targetCounts)) {
+      throw new MessageFormatIntegrityCheckerException(
+          "Target placeholder counts do not match source. Found: "
+              + targetCounts
+              + ", expected: "
+              + sourceCounts);
+    }
+    return true;
+  }
+
+  protected ImmutableList<String> topLevelArgumentNames(String content) {
+    MessagePattern pattern = new MessagePattern(content);
+    ImmutableList.Builder<String> names = ImmutableList.builder();
+    for (int i = 0; i < pattern.countParts(); i++) {
+      if (pattern.getPartType(i) == Part.Type.ARG_START) {
+        names.add(pattern.getSubstring(pattern.getPart(i + 1)));
+        i = pattern.getLimitPartIndex(i);
+      }
+    }
+    return names.build();
   }
 }

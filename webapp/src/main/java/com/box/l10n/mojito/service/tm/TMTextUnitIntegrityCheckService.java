@@ -36,6 +36,17 @@ public class TMTextUnitIntegrityCheckService {
 
   @Autowired PluralIntegrityCheckerRelaxer pluralIntegrityCheckerRelaxer;
 
+  public List<MessageFormatIntegrityChecker> getMessageFormatCheckers(Long assetId) {
+    if (assetId == null) {
+      return List.of();
+    }
+    return assetRepository.findById(assetId).stream()
+        .flatMap(asset -> integrityCheckerFactory.getTextUnitCheckers(asset).stream())
+        .filter(MessageFormatIntegrityChecker.class::isInstance)
+        .map(MessageFormatIntegrityChecker.class::cast)
+        .toList();
+  }
+
   /**
    * Checks the integrity of the content given the {@link com.box.l10n.mojito.entity.TMTextUnit#id}
    *
