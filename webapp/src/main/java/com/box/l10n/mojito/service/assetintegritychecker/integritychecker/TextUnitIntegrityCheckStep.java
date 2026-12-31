@@ -2,7 +2,6 @@ package com.box.l10n.mojito.service.assetintegritychecker.integritychecker;
 
 import com.box.l10n.mojito.entity.Asset;
 import com.box.l10n.mojito.entity.TMTextUnit;
-import com.box.l10n.mojito.entity.TMTextUnitVariantComment;
 import com.box.l10n.mojito.service.tm.TMTextUnitRepository;
 import java.util.HashMap;
 import java.util.Map;
@@ -89,14 +88,7 @@ public class TextUnitIntegrityCheckStep extends BasePipelineStep {
               textUnitIntegrityChecker.check(textUnit.getSource().toString(), target.toString());
             }
           } catch (IntegrityCheckException e) {
-            TMTextUnitVariantCommentAnnotation tmTextUnitVariantCommentAnnotation =
-                new TMTextUnitVariantCommentAnnotation();
-            tmTextUnitVariantCommentAnnotation.setCommentType(
-                TMTextUnitVariantComment.Type.INTEGRITY_CHECK);
-            tmTextUnitVariantCommentAnnotation.setMessage(e.getMessage());
-            tmTextUnitVariantCommentAnnotation.setSeverity(TMTextUnitVariantComment.Severity.ERROR);
-            new TMTextUnitVariantCommentAnnotations(target)
-                .addAnnotation(tmTextUnitVariantCommentAnnotation);
+            new TMTextUnitVariantCommentAnnotations(target).addIntegrityCheckFailure(e);
           }
         }
       } else {
