@@ -1,5 +1,9 @@
 package com.box.l10n.mojito.rest.textunit;
 
+import com.box.l10n.mojito.service.tm.IcuPluralWarning;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import java.util.List;
+
 /**
  * @author wyau
  */
@@ -8,6 +12,8 @@ public class TMTextUnitIntegrityCheckResult {
   private Boolean checkResult;
 
   private String failureDetail;
+
+  private List<IcuPluralWarning> pluralWarnings = List.of();
 
   /**
    * @return True if the check passes. False if it fails.
@@ -37,5 +43,14 @@ public class TMTextUnitIntegrityCheckResult {
    */
   public void setFailureDetail(String failureDetail) {
     this.failureDetail = failureDetail;
+  }
+
+  @JsonInclude(JsonInclude.Include.NON_EMPTY)
+  public List<IcuPluralWarning> getPluralWarnings() {
+    return pluralWarnings;
+  }
+
+  public void setPluralWarnings(List<IcuPluralWarning> pluralWarnings) {
+    this.pluralWarnings = pluralWarnings;
   }
 }

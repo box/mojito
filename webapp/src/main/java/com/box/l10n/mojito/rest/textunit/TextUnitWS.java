@@ -513,8 +513,11 @@ public class TextUnitWS {
 
     TMTextUnitIntegrityCheckResult result = new TMTextUnitIntegrityCheckResult();
     try {
-      tmTextUnitIntegrityCheckService.checkTMTextUnitIntegrity(
-          textUnitCheckBody.getTmTextUnitId(), textUnitCheckBody.getContent());
+      result.setPluralWarnings(
+          tmTextUnitIntegrityCheckService.checkTMTextUnitIntegrity(
+              textUnitCheckBody.getTmTextUnitId(),
+              textUnitCheckBody.getContent(),
+              textUnitCheckBody.getTargetLocale()));
       result.setCheckResult(true);
     } catch (IntegrityCheckException e) {
       logger.info(
