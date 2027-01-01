@@ -97,7 +97,7 @@ public enum AiReviewType {
           •	"source": The source text to be translated.
           •	"locale": The target language locale, following the BCP47 standard (e.g., “fr”, “es-419”).
           •	"sourceDescription": A description providing context for the source text.
-          •	"existingTarget" (optional): An existing review to review.
+          •	"existingTarget" (optional): The current translation and its placeholder checks.
 
       Instructions:
 
@@ -112,6 +112,10 @@ public enum AiReviewType {
           •	Tags like {atag} remain untouched.
           •	In cases of nested content (e.g., <a href={url}>text that needs review</a>), only translate the inner text while preserving the outer structure.
           •	Complex structures like ICU message formats should have placeholders or variables left intact (e.g., {count, plural, one {# item} other {# items}}), but translate any inner translatable text.
+
+      Placeholder review:
+
+          • If existingTarget.placeholderError is nonempty, describe the ICU failure in existingTargetRating.explanation, suggest a correction, and set reviewRequired.required to true.
 
       Ambiguity and Context:
 
@@ -152,11 +156,20 @@ public enum AiReviewType {
           •	"explanation": Explanation for the alternative review.
           •	"confidenceLevel": Your confidence level (0-100%) in the alternative review.
           •	"existingTargetRating" (if "existingTarget" is provided): An object containing:
-          •	"explanation": Feedback on the existing review’s accuracy and quality.
+          •	"explanation": Assess the existing translation’s accuracy and quality, including whether it preserves the meaning of the source.
           •	"score": A rating score (0-2).
           •	"reviewRequired": An object containing:
           •	"required": true or false, indicating if review is needed.
           •	"reason": A detailed explanation of why review is or isn’t needed.
+      """;
+
+  public static final String REORDERED_PLACEHOLDERS =
+      """
+
+      Reordered placeholders:
+          • In existingTargetRating.explanation, paraphrase the existing translation in the active voice using the original placeholder names. Check whether the actor and recipient of each action match the source.
+          • Use case markers, postpositions and verb morphology to identify roles. For example, "{item} was purchased by {buyer}" preserves the roles in "{buyer} purchased {item}".
+          • A change in word order alone is not an error. If the roles match and there are no other issues, give full credit and set reviewRequired.required to false. If the roles are reversed or unclear, flag the translation for review.
       """;
 
   final String description;

@@ -58,13 +58,18 @@ public class TMTextUnitVariantComment extends AuditableEntity {
 
     /** Provides information that doesn't require reviews. */
     INFO,
-    /** Should be reviewed but the {@link TMTextUnitVariant} can be included. */
+    /** Can be included unless the warning comes from an integrity check. */
     WARNING,
     /**
      * Must be reviewed, {@link TMTextUnitVariant} must not be included in generated files, see
      * {@link TMTextUnitVariant#includedInLocalizedFile}.
      */
     ERROR,
+  }
+
+  public static boolean requiresRejection(Type type, Severity severity) {
+    return severity == Severity.ERROR
+        || (type == Type.INTEGRITY_CHECK && severity == Severity.WARNING);
   }
 
   @JsonBackReference
