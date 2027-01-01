@@ -393,13 +393,7 @@ public class AiTranslateService {
                           textUnitDTO.getTarget(),
                           textUnitDTO.getTargetComment(),
                           !textUnitDTO.isIncludedInLocalizedFile(),
-                          textUnitDTOWithVariantComments.tmTextUnitVariantComments().stream()
-                              .filter(
-                                  tmTextUnitVariantComment ->
-                                      TMTextUnitVariantComment.Severity.ERROR.equals(
-                                          tmTextUnitVariantComment.getSeverity()))
-                              .map(TMTextUnitVariantComment::getContent)
-                              .toList()),
+                          textUnitDTOWithVariantComments.rejectionReasons()),
                   glossaryTermsOrSkip.terms().stream()
                       .map(AiTranslateService::convertGlossaryTermForMulti)
                       .toList()));
@@ -1196,7 +1190,18 @@ public class AiTranslateService {
   }
 
   record TextUnitDTOWithVariantComments(
-      TextUnitDTO textUnitDTO, Set<TMTextUnitVariantComment> tmTextUnitVariantComments) {}
+      TextUnitDTO textUnitDTO, Set<TMTextUnitVariantComment> tmTextUnitVariantComments) {
+
+    List<String> rejectionReasons() {
+      return tmTextUnitVariantComments.stream()
+          .filter(
+              comment ->
+                  TMTextUnitVariantComment.requiresRejection(
+                      comment.getType(), comment.getSeverity()))
+          .map(TMTextUnitVariantComment::getContent)
+          .toList();
+    }
+  }
 
   String generateBatchFileContent(
       List<TextUnitDTOWithVariantComments> textUnitDTOSUnitDTOWithVariantComments,
@@ -1289,13 +1294,7 @@ public class AiTranslateService {
                     textUnitDTO.getTarget(),
                     getTargetComment(textUnitDTO),
                     !textUnitDTO.isIncludedInLocalizedFile(),
-                    textUnitDTOWithVariantComments.tmTextUnitVariantComments().stream()
-                        .filter(
-                            tmTextUnitVariantComment ->
-                                TMTextUnitVariantComment.Severity.ERROR.equals(
-                                    tmTextUnitVariantComment.getSeverity()))
-                        .map(TMTextUnitVariantComment::getContent)
-                        .toList()),
+                    textUnitDTOWithVariantComments.rejectionReasons()),
             glossaryTerms.stream().map(gt -> convertGlossaryTerm(gt)).toList(),
             relatedStringsProvider.getRelatedStrings(textUnitDTO));
     return completionInput;
